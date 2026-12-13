@@ -2,17 +2,19 @@
 name: resume-ssot
 version: "2.22.0"
 description: >-
-  Career archive + JD-tailored resumes (HTML/PDF/plain); official job match; application tracker;
-  positioning / HR pitch; interview predict-grill-review-debrief; offer comparison and mainland salary estimates.
-  改简历、投递版、岗位定位、要点改写、HR开场、搜可投岗位、投递进度、Offer、面试预测、模拟面试、简历追问、面试复盘、暴露台账。
-  Use when user mentions resume, CV, JD, internship, offer, tracker, job match,
-  改简历, 投递, 网申, 可投岗位, 开场白, 岗位定位, 面试, 模拟面试, 追问, 复盘, or 暴露台账.
-  人类只读 README.md；禁止对用户暴露 agent/ 与内部术语。
+  Manage the user's career archive, job search, tailored resumes,
+  applications, recruiter communication, interview preparation
+  and debriefs, offer comparisons, and mainland China salary estimates.
+  Use when the task concerns the user's employment or career decisions.
+  Generic writing, research reviews, and follow-up questions alone
+  do not trigger this skill.
 disable-model-invocation: false
 license: MIT
 ---
 
 # resume-ssot（Agent 入口）
+
+人类只读 README.md；禁止对用户暴露 agent/ 与内部术语。
 
 **人类用户** → [README.md](README.md) · 示例 [在线预览](https://bak262.github.io/resume-ssot/fixtures/example-resume.html)
 
