@@ -15,7 +15,7 @@ for (const file of files) {
   const context = {
     Date, ARCHIVE_DAYS: 10, STORAGE_KEY: 'test',
     daysInStatus: item => item.days,
-    localStorage: { setItem: (key, value) => { saved = JSON.parse(value); } },
+    location: { pathname: file }, localStorage: { getItem: () => null, setItem: (key, value) => { saved = JSON.parse(value); } },
     today: () => '2026-11-13',
     $: key => { if (!nodes.has(key)) nodes.set(key, {}); return nodes.get(key); }
   };

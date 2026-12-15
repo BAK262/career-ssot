@@ -15,29 +15,29 @@
 Offer 看板（Node.js 18+，无第三方依赖）：
 
 ```bash
-node scripts/render_offer_board.js --input fixtures/example-offers.json --out /private/workspace/offers/offer-comparison.html
-node scripts/render_offer_board.js --input /private/workspace/offers/offer-comparison.html --merge /private/export.json --out /private/workspace/offers/offer-comparison.html
+node scripts/render_offer_board.js --input fixtures/example-offers.json --out "/private/workspace/01 求职看板/Offer对比.html"
+node scripts/render_offer_board.js --input "/private/workspace/01 求职看板/Offer对比.html" --merge /private/export.json --out "/private/workspace/01 求职看板/Offer对比.html"
 node tests/test_offer_board.js
 node tests/test_offer_app.js
 ```
 
-首次示例仅用于测试。真实板用私有材料建立，保持 boardId 不变；冲突需先核实。渲染器同时输出人类可读调研页。
+首次示例仅用于测试。真实板用私有材料建立，保持 boardId 不变；冲突需先核实。目录含空格时将路径整体加引号。定制过的看板仅更新已有数据，保留其自有页面逻辑。
 
 ```bash
 # Validate career archive JSON
 python scripts/validate_ssot.py fixtures/example-ssot.json
 
 # HTML → PDF + optional preview PNGs
-python scripts/render_resume.py --in resumes/industry_base.html --preview-dir resumes/preview
+python scripts/render_resume.py --in "03 通用简历/产业版/简历源稿.html" --out "03 通用简历/产业版/姓名_学校.pdf" --preview-dir "_内部/临时/预览"
 
 # Plain text for ATS (prefer --from-html on tailored resumes)
-python scripts/export_plain.py --from-html resumes/industry_<slug>.html --in ssot.json --out resumes/industry_<slug>.txt
+python scripts/export_plain.py --from-html "04 岗位档案/公司 - 岗位/简历源稿.html" --in _内部/经历档案.json --out "04 岗位档案/公司 - 岗位/网申文本.txt"
 
 # Smoke tests (no Chrome required)
 python tests/test_scripts.py
 ```
 
-通用版与投递版成品使用 **`--from-html`**，与 PDF 一致；同时传入的 `--in ssot.json` 供 `term_registry` 过滤。单独 `--in` 导出的是选材用事实清单，未经过叙事与栏目编排。
+通用版与投递版成品使用 **`--from-html`**，与 PDF 一致；同时传入的 `--in _内部/经历档案.json` 供 `term_registry` 过滤。单独 `--in` 导出的是选材用事实清单，未经过叙事与栏目编排。
 
 ## Script reference
 

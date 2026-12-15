@@ -300,7 +300,7 @@ def main() -> int:
     parser.add_argument("--out", dest="output_path", required=True, help="output .txt path")
     parser.add_argument("--track", choices=["industry", "academic"], default="industry")
     parser.add_argument("--from-html", dest="html_path", help="JD/base HTML (preferred for 投递版)")
-    parser.add_argument("--in", dest="input_path", help="ssot.json (fallback / 通用版)")
+    parser.add_argument("--in", dest="input_path", help="Career archive JSON (fallback)")
     args = parser.parse_args()
 
     registry: list = []

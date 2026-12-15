@@ -2,6 +2,8 @@
 
 更新前执行 [当前信息复核](../ROUTER.md#当前信息复核)，同步当前名称、备注、关联资料与链接。
 
+同一岗位的沟通、谈薪、录用与签约资料平铺在原岗位目录，按日期、事项、材料类型命名。比较多个岗位的咨询或家庭讨论按主题归入 `05 职业决策/`。正式文件和咨询判断分开记录。更新已有定制看板时保留原页面脚本、布局与手动编辑，避免用默认模板重建覆盖。
+
 本流程用于对比 Offer、拆解薪酬、谈薪准备、读取招聘方方案和同步手动修改。对用户称“Offer 对比看板”。
 
 入职日期记录为 YYYY-MM-DD；历史 YYYY-MM 保留已知月份并提示补具体日期，不能补造 1 日。月度测算从日期提取月份，首月工资按已确认系数计算。
@@ -10,7 +12,7 @@
 
 ## Artifacts and boundaries
 
-- 私有记录唯一文件：`offers/offer-comparison.html` 的 `offer-data` JSON；浏览器 localStorage 是尚待同步的编辑副本。
+- 私有记录唯一文件：`01 求职看板/Offer对比.html` 的 `offer-data` JSON；浏览器 localStorage 是尚待同步的编辑副本。
 - 通用模板 `templates/offer-board/`、脚本 `scripts/render_offer_board.js` 与虚构 fixtures 可公开。真实方案、聊天截图、联系人和报酬只在用户工作区。
 - 进度表仍管理招聘进度。比较表管理条件和决策。经历档案不存投递／薪资；不把意向通知升格为正式报价。
 - 读取求职画像，让研究主责、技术贡献、成长、城市与毕业时间成为比较依据。不要默认薪酬权重或总分；用户自行选择。
@@ -45,7 +47,7 @@
 - 用 `core.js` 的 `newRecord/cell/validate` 创建数据。字段定义就在 `groups`；金额不直接改计算结果。
 - AI 写文件前合并用户导出。导出包含 baseline，脚本三方合并，独立修改保留；同字段冲突停止写入，展示两种值并依据证据解决。不能用时间较新静默覆盖。
 - `node scripts/render_offer_board.js --input <existing.html> --merge <export.json> --out <existing.html>`。
-- 新建或已经核实合并的 JSON：`node scripts/render_offer_board.js --input <private.json> --out <workspace>/offers/offer-comparison.html`。临时 JSON 用后清理；不要保留第二份长期主数据。
+- 新建或已经核实合并的 JSON：`node scripts/render_offer_board.js --input <private.json> --out "<workspace>/01 求职看板/Offer对比.html"`。临时 JSON 用后清理；不要保留第二份长期主数据。
 - 后续无数据变化的模板刷新：input 和 out 同一个 HTML。始终保持 boardId、record id 和 trackerId。
 - 文件更新后浏览器会按基线合并本机修改；同字段差异显示选择框。手动编辑不会直接写磁盘，跨设备前导出并同步文件。用户已提供编辑导出才视为拿到该浏览器最新内容。
 - 修改真实报价前存 `versions` 快照（label、date、cells）。假设只存试算，只有用户确认已获得该方案才转真实记录；保留政策假设标签和来源，不能把全部假设标为 HR 书面确认。

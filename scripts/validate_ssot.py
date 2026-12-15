@@ -116,7 +116,7 @@ def validate(data: dict) -> list[str]:
 
 def main() -> int:
     if len(sys.argv) < 2:
-        print("Usage: validate_ssot.py <ssot.json>", file=sys.stderr)
+        print("Usage: validate_ssot.py <archive.json>", file=sys.stderr)
         return 2
     path = Path(sys.argv[1])
     data = json.loads(path.read_text(encoding="utf-8"))

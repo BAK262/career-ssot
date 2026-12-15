@@ -1,6 +1,6 @@
 # candidate-profile：求职者技能与求职偏好总结
 
-> 路由 → [ROUTER.md](../ROUTER.md)。事实只读经历档案；**本流程产出不写回** `ssot.json`。
+> 路由 → [ROUTER.md](../ROUTER.md)。事实只读经历档案；**本流程产出不写回** `_内部/经历档案.json`。
 
 用户说「总结我的技能/求职偏好 / 我适合投什么 / 我的优势赛道」时走本流程。对用户称：**求职画像**（磁盘上维护，勿主动甩路径）。
 
@@ -12,7 +12,7 @@
 | 触发                     | 动作                                                                                 |
 | ---------------------- | ---------------------------------------------------------------------------------- |
 | 用户明确要求总结技能/偏好/赛道       | **本流程**                                                                            |
-| 「搜可投岗位 / 刷新岗位表 / 扩面」   | **[job-match.md](job-match.md) 步骤 0**：先跑本流程或确认 `offers/candidate-profile.json` 为最新 |
+| 「搜可投岗位 / 刷新岗位表 / 扩面」   | **[job-match.md](job-match.md) 步骤 0**：先跑本流程或确认 `_内部/求职画像.json` 为最新 |
 | 投递进度表新增 ≥3 岗或用户确认已投重要岗 | 建议刷新本画像                                                                            |
 | 经历档案重大更新（maintain 后）   | 建议刷新本画像                                                                            |
 
@@ -26,10 +26,10 @@
 
 | 源                                      | 用途                                                     |
 | -------------------------------------- | ------------------------------------------------------ |
-| `ssot.json`                            | person、engagements、outputs、metrics、**constraints**（边界） |
-| `offers/application-tracker.html`      | 已投岗、状态、JD URL                                          |
-| `resumes/` 下**已投**投递版 `.txt` / `.html` | 实际简历叙事与选材（比 JD 标题更准）                                   |
-| 可选 `config.json` → `job_match`         | 硬过滤                                                    |
+| `_内部/经历档案.json`                            | person、engagements、outputs、metrics、**constraints**（边界） |
+| `01 求职看板/投递进度.html`      | 已投岗、状态、JD URL                                          |
+| `04 岗位档案/` 下**已投**投递版 `.txt` / `.html` | 实际简历叙事与选材（比 JD 标题更准）                                   |
+| 可选 `_内部/项目配置.json` → `job_match`         | 硬过滤                                                    |
 | 用户当轮补充                                 | 偏好校准（写入画像 `job_preferences`，非 ssot）                    |
 
 
@@ -37,7 +37,7 @@
 
 ## 输出
 
-写 `offers/candidate-profile.json`（工作区根下 `offers/`，非 `_scratch`）。
+写 `_内部/求职画像.json`。
 
 结构见 [fixtures/candidate-profile.example.json](../../fixtures/candidate-profile.example.json)。
 
@@ -57,13 +57,13 @@
 
 ## 步骤
 
-1. 读 `ssot.json` + `constraints` 中 `false_if_claimed` / `fact_boundary`。
+1. 读 `_内部/经历档案.json` + `constraints` 中 `false_if_claimed` / `fact_boundary`。
 2. 读投递进度表全部记录；对 **已投递 / 评估中** 岗，读对应投递版简历（有则读）。
 3. 归纳：
   - **三层能力柱**
   - **已投行为**：core_lane vs bridge_lane
   - **偏好**：want / avoid
-4. 写入 `candidate-profile.json`；与旧版 diff 大时可在文件内 `changelog` 留一句（可选）。
+4. 写入 `_内部/求职画像.json`；与旧版 diff 大时可在文件内 `changelog` 留一句（可选）。
 5. 对用户短报：一句话定位 · 3–5 个最强项 · 优先赛道 · 明确少投类型。
 
 ---
@@ -72,7 +72,7 @@
 
 [job-match.md](job-match.md) 步骤 1 制定本轮检索计划时：
 
-- **必须**读 `offers/candidate-profile.json`
+- **必须**读 `_内部/求职画像.json`
 - `ssot_summary` 可压缩自画像 + 档案；`role_directions` / `keywords` / `negative` 优先从画像继承
 - 审计步骤 3 的「标准从哪来」：**画像 > 会话 > 默认**
 

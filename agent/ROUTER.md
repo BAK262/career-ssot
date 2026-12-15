@@ -9,7 +9,7 @@
 
 ## 三条 invariant
 
-1. 事实只进 `ssot.json`；JD 包装只进 HTML  
+1. 事实只进 `_内部/经历档案.json`；JD 包装只进 HTML
 2. 术语走 `term_registry`；`internal` 不上简历；`essential` 保留 ATS 关键词  
 3. 争议 → `conflicts`；裁决 → `constraints`；再动简历  
 
@@ -17,44 +17,43 @@
 
 ```mermaid
 flowchart LR
-  A[旧CV / 口述] --> B[ssot.json]
+  A[旧CV / 口述] --> B[_内部/经历档案.json]
   B --> C[通用版 HTML]
   C --> D[投递版 HTML]
-  D --> E[PDF + plain.txt]
+  D --> E[PDF + 网申文本.txt]
   B --> F[可投岗位表]
   F --> D
   D --> G[投递进度表]
   F --> G
 ```
 
-## 工作区（磁盘布局，不对用户报文件名）
+## 工作区
 
-```
-<workspace>/
-├── ssot.json
-├── resumes/
-│   ├── industry_base.html
-│   ├── industry_<jd-slug>.html / .txt
-│   ├── academic_base.html
-│   ├── academic_<jd-slug>.html / .txt
-│   └── <岗目录>/interview-rN-YYYYMMDD.md   # 单岗实战复盘（可选；不进 ssot）
-├── offers/                          # 可选：求职漏斗
-│   ├── job-match-industry.html      # 可投岗位表（多渠道实搜+审计）
-│   ├── application-tracker.html     # 投递进度表
-│   ├── offer-comparison.html        # Offer 条件、来源、版本与计算
-│   ├── candidate-profile.json       # 求职画像（技能/偏好；扩岗前默认更新）
-│   ├── interview-exposure-ledger.md # 跨岗面试暴露台账（可选）
-│   └── _scratch/                    # 临时检索；勿对用户堆路径
-└── config.json   # 可选，templates/config.example.json
-```
+以用户已有约定为先。新工作区按需创建下面的目录。所有资料路径从工作区根目录解析，Markdown 和 HTML 的链接从所在文件解析。
 
-对用户称：**经历档案 / 通用版 / 投递版 / 网申文本 / 可投岗位表 / 投递进度表 / 面试准备 / 面试复盘 / 暴露台账**。
+| 位置 | 内容 |
+| --- | --- |
+| `01 求职看板/` | `可投岗位.html`、`投递进度.html`、`Offer对比.html` |
+| `02 个人资料/` | 01 照片、02 学历与学籍、03 资格与技能、04 荣誉与奖励、05 科研与学术成果、06 实习与任职证明 |
+| `03 通用简历/版本名/` | 产业版、央国企版、学术版等，各版独立 |
+| `04 岗位档案/公司 - 岗位/` | 每岗一层，简历、岗位说明、笔面试、沟通、录用及签约资料平铺 |
+| `05 职业决策/` | 跨岗位面试复盘.md、跨岗位讨论和咨询，有附件的事件可按日期与主题建一层 |
+| `06 参考资料/` | 他人简历等参考材料，与本人经历分开 |
+| `_内部/` | 经历档案.json、项目配置.json、求职画像.json，必要的本地工具 |
+
+- 先查 `_内部/项目配置.json` 和现存文件。旧工作区沿用已有配置、档案和看板，未获迁移请求时不另建副本。模板、脚本和测试留在技能目录。
+- 岗位目录以实际公司和岗位为准。重名时仅补必要的部门、城市或招聘编号。进度变化只更新看板。先查已有目录和投递记录，避免同岗重复建档。
+- 通用版与单岗简历使用 `简历源稿.html`、`网申文本.txt` 和可直接发送的 PDF。多版本加相同用途后缀，已发送文件保留原名。PDF 输出显式指定名字。照片按 photo_path 查找，写相对路径并检查能否显示。
+- 岗位材料用 `YYYY-MM-DD_事项_材料类型.扩展名`。同一事件共用前缀，例如 `2026-09-10_一面_复盘.md`、`2026-09-10_一面_原始录音.m4a`、`2026-09-10_一面_录音转写.txt`。同日同类事件用对象或序号区分。未知日期不猜，采用整理日期时在纪要注明。无事件日期的岗位说明、简历等直接按用途命名。
+- 纪要链接对应原件。姓名、轮次、日期、录音时长冲突时先核对。保留独立证据和可编辑成品。确有内部依赖的作业材料可打包成单个附件，须核验包内文件与引用。预览、缓存和检索中间件使用临时位置，结束清理本次临时文件。
+- 路径含空格时命令参数加引号，Markdown 链接中的空格编码为 %20。迁移时保留记录 ID、状态、时间、版本和原有功能，检查资料来源、照片、看板互链及相对路径。浏览器草稿和文件授权可能绑定旧路径，写回前先核对本地差异。
+- 共享脚本从技能目录运行，参数使用工作区绝对路径。下文示例中的工作区相对路径应先补齐到对应根目录。
 
 ## 智能默认
 
 | 信号 | 动作 |
 |------|------|
-| 首次、工作区空 | 自动复制 starter → 建 `resumes/` |
+| 首次、工作区空 | 按初始化流程建立经历档案，按需建目录 |
 | 给了旧简历路径 | scan → 若要 JD 则直接 jd（lazy base） |
 | 只口述 | walkthrough，3 轮，第 1 轮后出草稿 |
 | 新缩写 ≤5 | 内联翻译，跳过 audit-terms |
@@ -65,17 +64,17 @@ flowchart LR
 | 搜可投岗位 / 刷新岗位表 | [workflows/candidate-profile.md](workflows/candidate-profile.md)（步骤 0 默认刷新）→ [workflows/job-match.md](workflows/job-match.md)：脑暴 → 多渠道实搜 → 审计入库 |
 | 搜可投 + 招聘网站访问 | [workflows/job-match.md](workflows/job-match.md) step 2: local Chrome first; follow Website access below |
 | 总结技能/求职偏好 / 适合投什么 | [workflows/candidate-profile.md](workflows/candidate-profile.md) |
-| 无岗位表 | 从 `templates/job-match-board.html` 复制到 `offers/` |
+| 无岗位表 | 从 `templates/job-match-board.html` 复制到 `01 求职看板/可投岗位.html` |
 | 同步可投表 / 发来 job-match-state.json | [workflows/job-match.md](workflows/job-match.md)「Agent 同步可投表」 |
 | 更新投递 / Offer / 进度表 | [workflows/offer.md](workflows/offer.md) |
 | Offer 对比 / 谈薪 / 税前税后 / 社保公积金 / 招聘方方案 | [workflows/offer-comparison.md](workflows/offer-comparison.md) |
 | 岗位进入 Offer 阶段（含录用意向） | [workflows/offer-comparison.md](workflows/offer-comparison.md)：主动回查该岗已有复盘、转写及沟通材料，建立或补齐对比表 |
 | Offer 阶段新增消息 / 文件 / 复盘 / 员工反馈 | [workflows/offer-comparison.md](workflows/offer-comparison.md)：主动提取与比较维度相关的增量信息，当轮写回对比表 |
-| 无进度表 | 从 `templates/application-tracker.html` 复制到 `offers/`（含归档面板 / 停留提醒 / 备注气泡） |
+| 无进度表 | 从 `templates/application-tracker.html` 复制到 `01 求职看板/投递进度.html`（含归档面板 / 停留提醒 / 备注气泡） |
 | 岗位定位 / 要点改写 / HR 开场（不要文件） | [workflows/resume.md](workflows/resume.md) Mode · pitch + [rules/resume.md](rules/resume.md) |
 | 面试预测 / 追问 / 掌握度 | [workflows/interview.md](workflows/interview.md) |
 | 实战面试结束 / 复盘落盘 / 暴露台账 | [workflows/interview.md](workflows/interview.md) Mode · debrief；进度表挂链 → [workflows/offer.md](workflows/offer.md) |
-| 无暴露台账 | 从 `templates/interview-exposure-ledger.md` 复制到 `offers/` |
+| 无暴露台账 | 从 `templates/interview-exposure-ledger.md` 复制到 `05 职业决策/跨岗位面试复盘.md` |
 | 用户焦虑 | [README.md](../README.md) FAQ；≤3 问/轮 |
 
 **禁止**：要求用户读 agent 文档；一次丢 >3 路径；对用户说 workflow/schema 名、SSOT、audit、subagent。
@@ -131,8 +130,8 @@ flowchart LR
 ## 校验命令
 
 ```bash
-python scripts/validate_ssot.py <ssot.json>
+python scripts/validate_ssot.py "_内部/经历档案.json"
 python scripts/render_resume.py --in <html> [--preview-dir <dir>]
-python scripts/export_plain.py --from-html resumes/<slug>.html --in ssot.json --out resumes/<slug>.txt
+python scripts/export_plain.py --from-html "04 岗位档案/公司 - 岗位/简历源稿.html" --in _内部/经历档案.json --out "04 岗位档案/公司 - 岗位/网申文本.txt"
 python tests/test_scripts.py
 ```

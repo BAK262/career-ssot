@@ -2,9 +2,9 @@
 
 更新前执行 [当前信息复核](../ROUTER.md#当前信息复核)，同步当前名称、备注、关联资料与链接。
 
-> 路由 → [ROUTER.md](../ROUTER.md)。事实只读经历档案；岗位包装不写回 `ssot.json`。
+> 路由 → [ROUTER.md](../ROUTER.md)。事实只读经历档案；岗位包装不写回 `_内部/经历档案.json`。
 
-用户说「搜可投岗位 / 刷新岗位表 / 扩面 / 官网匹配」时走本流程。对用户称：**可投岗位表**（正式）与 **临时检索**（`offers/_scratch/`，勿主动甩路径）。
+用户说「搜可投岗位 / 刷新岗位表 / 扩面 / 官网匹配」时走本流程。对用户称：**可投岗位表**（正式）与 **临时检索**（`_内部/临时/`，勿主动甩路径）。
 
 ---
 
@@ -12,11 +12,11 @@
 
 | 项 | 说明 |
 | --- | --- |
-| 经历档案 | `ssot.json` 已有可用事实 |
-| 正式表 | `offers/job-match-industry.html`（无则从 `templates/job-match-board.html` 复制） |
-| 硬过滤 | 读 `config.json` → `job_match.hard_filters`；无则从经历档案地点/入职窗口推断，**先确认再搜** |
-| 投递进度 | `offers/application-tracker.html`（无则从模板复制；见 [offer.md](offer.md)） |
-| 求职画像 | `offers/candidate-profile.json`（无则先走 [candidate-profile.md](candidate-profile.md)） |
+| 经历档案 | `_内部/经历档案.json` 已有可用事实 |
+| 正式表 | `01 求职看板/可投岗位.html`（无则从 `templates/job-match-board.html` 复制） |
+| 硬过滤 | 读 `_内部/项目配置.json` → `job_match.hard_filters`；无则从经历档案地点/入职窗口推断，**先确认再搜** |
+| 投递进度 | `01 求职看板/投递进度.html`（无则从模板复制；见 [offer.md](offer.md)） |
+| 求职画像 | `_内部/求职画像.json`（无则先走 [candidate-profile.md](candidate-profile.md)） |
 
 **信息源（平等，无平台优先级）**
 
@@ -47,7 +47,7 @@
 
 ### 0 · 求职画像（扩岗前默认）
 
-走 [candidate-profile.md](candidate-profile.md)：读经历档案 + 投递进度 + 已投投递版 → 更新 `offers/candidate-profile.json`。
+走 [candidate-profile.md](candidate-profile.md)：读经历档案 + 投递进度 + 已投投递版 → 更新 `_内部/求职画像.json`。
 
 - 扩面/刷新岗位表前**默认执行**；若 `updated_at` 早于投递进度或档案 `meta.updated_at`，必须刷新
 - 用户明确说「画像不用更新」可跳过
@@ -150,7 +150,7 @@ If the user chooses a platform MCP/CLI fallback and `boss-agent` is configured, 
 
 **标准从哪来**
 
-- `candidate-profile.json`（强项、边界、want/avoid、audit_axes、已投行为）
+- `_内部/求职画像.json`（强项、边界、want/avoid、audit_axes、已投行为）
 - 经历档案专业、届别、履历边界
 - `config.job_match` 与 brief 硬过滤
 - 用户本会话偏好与否决

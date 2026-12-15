@@ -74,13 +74,13 @@ skills 行每个工具/能力须至少对应一条 engagement 的 `tools` 或 bu
 **投递版优先**从 HTML 导出（与 HR 看到的 PDF 一致）：
 
 ```powershell
-python scripts/export_plain.py --from-html resumes/industry_<slug>.html --in ssot.json --out resumes/industry_<slug>.txt
+python scripts/export_plain.py --from-html "04 岗位档案/公司 - 岗位/简历源稿.html" --in _内部/经历档案.json --out "04 岗位档案/公司 - 岗位/网申文本.txt"
 ```
 
 无 HTML 时可先导出事实清单，供选材参考（尚未经过栏目与叙事编排，不作为成品交付）：
 
 ```powershell
-python scripts/export_plain.py --in ssot.json --out resumes/industry_base.txt --track industry
+python scripts/export_plain.py --in _内部/经历档案.json --out "_内部/临时/选材清单.txt" --track industry
 ```
 
 `export_plain` 会应用 `term_registry`（`internal` 删除、`plain_only` 替换）。
@@ -156,7 +156,7 @@ python scripts/export_plain.py --in ssot.json --out resumes/industry_base.txt --
 
 ### 照片
 
-优先遵从用户本次要求及工作区 `config.json` 的照片配置；未指定时默认**无**（模板已注释），CN 岗需要时取消注释。
+优先遵从用户本次要求及工作区 `_内部/项目配置.json` 的照片配置；未指定时默认**无**（模板已注释），CN 岗需要时取消注释。
 
 PDF → [scripts/README.md](../../scripts/README.md)
 
@@ -178,10 +178,10 @@ jd 版首次交付前主动完成岗位面试官视角的内容审查与实际�
 - **开场短版**约 80—160 字：身份与方向 → 一个真实成果 → 邀请继续聊（Boss/微信）
 - **自我介绍**稍完整但仍短；事实只来自经历档案
 - Networking：50 / 150 / 300 字
-- 求职信 `cover_letter_<slug>.md`：Why company / Why role / Why me，禁止虚构
+- 求职信 `求职信.md`：Why company / Why role / Why me，禁止虚构
 
 岗位定位可给 1—3 个（稳妥 / 进取）；进取须写清待补证据。
 
 ## 禁止
 
-虚构经历；因 JD 回写经历档案（除非用户补充新事实）；把包装话术当事实写入 `ssot.json`
+虚构经历；因 JD 回写经历档案（除非用户补充新事实）；把包装话术当事实写入 `_内部/经历档案.json`

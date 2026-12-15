@@ -4,7 +4,7 @@
 
 ## 步骤
 
-1. 读 `ssot.json` + `constraints`
+1. 读 `_内部/经历档案.json` + `constraints`
 2. 变更写入对应层
 3. 新缩写 → `term_registry` 草稿
 4. `meta.version` patch + `change_log`

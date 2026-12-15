@@ -143,7 +143,25 @@ def test_compact_header_contacts() -> None:
     assert parser.header_lines == ["13900000000 x@example.com GitHub"]
 
 
+def test_workspace_paths() -> None:
+    templates = ROOT / "templates"
+    config = json.loads((templates / "config.example.json").read_text(encoding="utf-8-sig"))
+    assert config["final_resume"] == "03 通用简历/产业版/简历源稿.html"
+    assert config["job_match"]["board"] == "01 求职看板/可投岗位.html"
+    photo = "../../" + config["photo_path"].replace(" ", "%20")
+    assert photo in (templates / "resume-industry.html").read_text(encoding="utf-8")
+    for source, targets in [
+        ("job-match-board.html", ["投递进度.html"]),
+        ("application-tracker.html", ["可投岗位.html", "Offer对比.html"]),
+        ("offer-board/board.html", ["投递进度.html"]),
+    ]:
+        page = (templates / source).read_text(encoding="utf-8")
+        for target in targets:
+            assert f'href="{target}"' in page
+
+
 if __name__ == "__main__":
+    test_workspace_paths()
     test_validate_fixture()
     test_starter_has_required_top()
     test_schema_version_aligned()

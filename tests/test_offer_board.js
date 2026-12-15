@@ -19,11 +19,16 @@ const unsafe=C.clone(base);unsafe.records[0].cells.company.value='</script><scri
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawnSync}=require('node:child_process');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'offer-render-test-'));
 try {
-  const input=path.join(dir,'data.json'),out=path.join(dir,'board.html'),exportFile=path.join(dir,'export.json'),script=path.resolve(__dirname,'../scripts/render_offer_board.js');
+  const input=path.join(dir,'data.json'),out=path.join(dir,'01 求职看板 Offer对比.html'),exportFile=path.join(dir,'export.json'),script=path.resolve(__dirname,'../scripts/render_offer_board.js');
   fs.writeFileSync(input,JSON.stringify(base));
   assert.equal(spawnSync(process.execPath,[script,'--input',input,'--out',out]).status,0);
+  const original=fs.readFileSync(out,'utf8');
+  assert(original.includes('href="投递进度.html"'));
+  fs.writeFileSync(out,original.replace('<body>','<body data-custom="preserve">'));
+  assert.throws(()=>render({...base,boardId:'other'},original));
   const exported=C.clone(base);exported.base=C.clone(base);exported.records[0].cells.city=C.cell('本机');fs.writeFileSync(exportFile,JSON.stringify(exported));
   assert.equal(spawnSync(process.execPath,[script,'--input',out,'--merge',exportFile,'--out',out]).status,0);
+  assert(fs.readFileSync(out,'utf8').includes('data-custom="preserve"'));
   assert.equal(require('../scripts/render_offer_board.js').read(out).records[0].cells.city.value,'本机');
   exported.records[0].cells.city=C.cell('冲突');fs.writeFileSync(exportFile,JSON.stringify(exported));const before=fs.readFileSync(out,'utf8');
   assert.equal(spawnSync(process.execPath,[script,'--input',out,'--merge',exportFile,'--out',out]).status,1);assert.equal(fs.readFileSync(out,'utf8'),before);

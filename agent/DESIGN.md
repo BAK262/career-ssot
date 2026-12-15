@@ -5,7 +5,7 @@
 | 层 | 谁做 | 做什么 |
 |----|------|--------|
 | **Agent** | 任意 coding agent | 选材与证据化改写、JD 对齐、术语人话、一页压缩、HR 自检与开场文案、多渠道实搜岗位匹配（官网 + 第三方；local Chrome first）、投递进度、面试追问、实战复盘落盘与暴露台账 |
-| **经历档案** | `ssot.json` | 全量事实、边界、冲突、术语表 |
+| **经历档案** | `_内部/经历档案.json` | 全量事实、边界、冲突、术语表 |
 | **脚本** | `scripts/` | 校验、HTML→PDF、HTML→plain |
 
 **刻意不提供** SSOT→HTML 全自动渲染。HTML 由 Agent 按 `templates/` + `agent/rules/resume.md` 生成；`{{PLACEHOLDER}}` 是结构骨架。当前 JD 决定投递版的选材、叙事与篇幅；历史定稿提供可迁移的表达与版式经验，事实以经历档案及已核实来源为准。技能自身维护已确认的叙事、排版标准及适配、验收流程；工作区保存事实、私人材料和具体简历。规则在新工作区同样生效，历史定稿按需参考。
@@ -32,5 +32,5 @@ PDF 相关脚本改编自 resume-master。完整说明见 [ACKNOWLEDGEMENTS.md](
 ## 对人类用户
 
 - 入口仅 [README.md](../README.md)（人类单页 prompt）
-- **禁止**要求用户读 `agent/`、`schema`、`workflows`、文件名如 `ssot.json` / `industry_base`
+- **禁止**要求用户读 `agent/`、`schema`、`workflows`、文件名如 `_内部/经历档案.json` / `简历源稿.html`
 - 对用户只说：经历档案、通用版、投递版、网申文本、可投岗位表、投递进度表、面试准备、面试复盘、暴露台账

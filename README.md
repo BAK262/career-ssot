@@ -1,5 +1,7 @@
 ﻿# 聊出来的经历，按岗位出一页简历
 
+新工作区按求职看板、个人资料、通用简历、岗位档案、职业决策和参考资料分类。每个岗位一个文件夹，简历、面试和谈薪材料直接放在一起。按日期排序即可看到同一次面试的复盘、录音和转写。已有工作区沿用原有约定。
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/BAK262/resume-ssot?style=flat&logo=github&label=stars&color=181717)](https://github.com/BAK262/resume-ssot/stargazers)
 [![English](https://img.shields.io/badge/lang-English-555?style=flat)](README.en.md)

@@ -1,6 +1,6 @@
 ﻿# interview：把简历问穿
 
-> 路由 → [ROUTER.md](../ROUTER.md)。事实优先 `ssot.json` + 当前投递版。加强定位/开场/要点 → [resume.md](resume.md) Mode · pitch 与 [rules/resume.md](../rules/resume.md)。改 HTML → [resume.md](resume.md) / [patch.md](patch.md)。记面试进度 → [offer.md](offer.md)。
+> 路由 → [ROUTER.md](../ROUTER.md)。事实优先 `_内部/经历档案.json` + 当前投递版。加强定位/开场/要点 → [resume.md](resume.md) Mode · pitch 与 [rules/resume.md](../rules/resume.md)。改 HTML → [resume.md](resume.md) / [patch.md](patch.md)。记面试进度 → [offer.md](offer.md)。
 
 用户说「预测面试题 / 模拟面试 / 追问 / 把简历问穿 / 掌握度复盘 / 面试复盘落盘 / 一面结束」或 `/interview` 时走本流程。对用户称：**面试准备**（落盘后可称**面试复盘** / **暴露台账**）。
 
@@ -19,7 +19,7 @@
 
 优先用对话内已有材料，少让用户重贴：
 
-1. 投递版 / 通用版简历，或 `ssot.json` 对应经历  
+1. 投递版 / 通用版简历，或 `_内部/经历档案.json` 对应经历
 2. 目标岗位与 JD  
 3. 项目文档、代码、论文、公开链接  
 4. 已确认职责、指标、结果  
@@ -33,7 +33,7 @@
 
 | 可写 | 不可写 |
 |------|--------|
-| 求职工作区：岗目录 `interview-rN-*.md`、`offers/interview-exposure-ledger.md` | `ssot.json`（经历档案） |
+| 求职工作区：岗目录 `YYYY-MM-DD_事项_复盘.md`、`05 职业决策/跨岗位面试复盘.md` | `_内部/经历档案.json`（经历档案） |
 | 进度表 `note` 挂复盘/台账路径 | skill 包模板填入用户真实面试内容 |
 | 对话内掌握度复盘（Mode · review） | 把掌握度评分当经历事实回写 |
 
@@ -112,8 +112,10 @@ Claim 追问方向：背景 · 职责 · 结构 · 实现 · 决策 · 替代 ·
 
 | 产物 | 路径 | 内容 |
 |------|------|------|
-| 岗复盘 | 该岗投递版目录 `interview-rN-YYYYMMDD.md`（N=轮次） | **仅**流程、问答、编程题、面试官当场反馈、候选人当场自我判断 |
-| 暴露台账 | `offers/interview-exposure-ledger.md`（无则从模板复制） | 跨岗：暴露点 → 补齐方向；来源链到岗复盘 |
+| 岗复盘 | 该岗投递版目录 `YYYY-MM-DD_轮次_复盘.md`（如一面、二面） | **仅**流程、问答、编程题、面试官当场反馈、候选人当场自我判断 |
+| 暴露台账 | `05 职业决策/跨岗位面试复盘.md`（无则从模板复制） | 跨岗：暴露点 → 补齐方向；来源链到岗复盘 |
+
+同日同轮的材料直接放在该岗位目录。例：`2026-09-10_一面_复盘.md`、`2026-09-10_一面_原始录音.m4a`、`2026-09-10_一面_录音转写.txt`。跨岗复盘使用相对链接。
 
 骨架：`templates/interview-debrief.example.md`、`templates/interview-exposure-ledger.md`。
 

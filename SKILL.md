@@ -1,6 +1,6 @@
 ---
 name: resume-ssot
-version: "2.22.0"
+version: "2.23.0"
 description: >-
   Manage the user's career archive, job search, tailored resumes,
   applications, recruiter communication, interview preparation
@@ -29,16 +29,16 @@ license: MIT
 
 | 内部                         | 对外                 |
 | -------------------------- | ------------------ |
-| ssot.json                  | 经历档案（AI 维护，不用打开）   |
-| industry_base.html         | 通用版简历              |
-| industry_<slug>.html       | 投递版简历              |
-| .txt                       | 网申粘贴文本             |
-| job-match-industry.html    | 可投岗位表              |
-| application-tracker.html   | 投递进度表              |
-| offer-comparison.html      | Offer 对比看板          |
-| candidate-profile.json     | 求职画像（技能/偏好）   |
-| interview-rN-*.md          | 面试复盘（单岗）           |
-| interview-exposure-ledger.md | 暴露台账（跨岗）         |
+| _内部/经历档案.json                  | 经历档案（AI 维护，不用打开）   |
+| 03 通用简历/版本名/简历源稿.html         | 通用版简历              |
+| 04 岗位档案/公司 - 岗位/简历源稿.html       | 投递版简历              |
+| 网申文本.txt                       | 网申粘贴文本             |
+| 01 求职看板/可投岗位.html    | 可投岗位表              |
+| 01 求职看板/投递进度.html   | 投递进度表              |
+| 01 求职看板/Offer对比.html      | Offer 对比看板          |
+| _内部/求职画像.json     | 求职画像（技能/偏好）   |
+| YYYY-MM-DD_事项_复盘.md          | 面试复盘（单岗）           |
+| 05 职业决策/跨岗位面试复盘.md | 暴露台账（跨岗）         |
 
 
 ## 快速路由

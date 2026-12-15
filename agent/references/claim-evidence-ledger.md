@@ -2,7 +2,7 @@
 
 让包装、投递版、面试准备共享同一事实基线。解决跨会话交接时证据来源、个人边界和确认状态易丢的问题；不是新数据库或评分系统。
 
-可复制 [templates/claim-ledger.example.json](../../templates/claim-ledger.example.json) 作起点。账本放在用户求职工作区（如某投递版旁），**不**写回 skill 模板，**不**替代 `ssot.json`（事实仍以经历档案为准；账本管「主张表述与确认态」）。
+可复制 [templates/claim-ledger.example.json](../../templates/claim-ledger.example.json) 作起点。账本放在用户求职工作区（如对应岗位目录中的 `简历表述依据.json`），**不**写回 skill 模板，**不**替代 `_内部/经历档案.json`（事实仍以经历档案为准；账本管「主张表述与确认态」）。
 
 ## 何时使用
 
@@ -51,7 +51,7 @@
 |------|------|
 | [resume.md](../workflows/resume.md)（含 pitch） | 读 `source_fact`/证据/边界 → 写 `candidate_wording`；冲突 → 待确认；强主张填 `interview_details`；成稿只消费「已确认」且适用当前岗的主张 |
 | [interview.md](../workflows/interview.md) | 用 `interview_details` 与简历 Claim 建问题树；发现掌握不足可建议降表述强度 |
-| [maintain.md](../workflows/maintain.md) | 新事实进 `ssot.json`；账本 `source_fact` 与之对齐 |
+| [maintain.md](../workflows/maintain.md) | 新事实进 `_内部/经历档案.json`；账本 `source_fact` 与之对齐 |
 
 ## 冲突
 

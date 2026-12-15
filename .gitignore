@@ -12,6 +12,13 @@ Thumbs.db
 # Test / local outputs
 fixtures/_test_*
 resumes/
+/01 求职看板/
+/02 个人资料/
+/03 通用简历/
+/04 岗位档案/
+/05 职业决策/
+/06 参考资料/
+/_内部/
 *.pdf
 preview/
 
