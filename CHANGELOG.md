@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 — 2026-12-15
+
+- Renamed resume-ssot to career-ssot. Existing browser storage keys remain compatible. Career evidence, opportunities, decisions and stage history share one workspace.
+
 ## 3.0.0 — 2026-12-15
 
 - 个人资产跨阶段复用，当前空间支持零散机会、转岗、创业与职业决策。支持部分归档和历史回顾。沿用三个招聘看板与旧工作区兼容路径。

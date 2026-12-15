@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for improving **resume-ssot** (智能简历助手 / Smart Resume Assistant).
+Thank you for improving **career-ssot** (个人职业生涯管理系统 / Personal Career Management).
 
 Human doc: [README.md](README.md) only — **no internal jargon**. Install steps for agents: [agent/INSTALL.md](agent/INSTALL.md).
 

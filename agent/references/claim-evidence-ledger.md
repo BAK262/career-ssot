@@ -2,7 +2,7 @@
 
 让包装、投递版、面试准备共享同一事实基线。解决跨会话交接时证据来源、个人边界和确认状态易丢的问题；不是新数据库或评分系统。
 
-可复制 [templates/claim-ledger.example.json](../../templates/claim-ledger.example.json) 作起点。账本放在用户求职工作区（如对应岗位目录中的 `简历表述依据.json`），**不**写回 skill 模板，**不**替代 `_内部/经历档案.json`（事实仍以经历档案为准；账本管「主张表述与确认态」）。
+可复制 [templates/claim-ledger.example.json](../../templates/claim-ledger.example.json) 作起点。账本放在用户职业生涯工作区（如对应岗位目录中的 `简历表述依据.json`），**不**写回 skill 模板，**不**替代 `_内部/经历档案.json`（事实仍以经历档案为准；账本管「主张表述与确认态」）。
 
 ## 何时使用
 

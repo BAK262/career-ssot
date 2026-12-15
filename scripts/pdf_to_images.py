@@ -196,7 +196,7 @@ def _render_magick(
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Split a PDF into per-page images for visual review (resume-ssot)."
+        description="Split a PDF into per-page images for visual review (career-ssot)."
     )
     parser.add_argument("--in", dest="in_pdf", required=True, help="Input PDF path")
     parser.add_argument("--outdir", required=True, help="Output directory")
@@ -282,5 +282,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main(sys.argv[1:]))
     except Exception as exc:
-        print(f"[resume-ssot pdf_to_images.py] ERROR: {exc}", file=sys.stderr)
+        print(f"[career-ssot pdf_to_images.py] ERROR: {exc}", file=sys.stderr)
         raise

@@ -1,22 +1,24 @@
 ---
-name: resume-ssot
-version: "3.0.0"
+name: career-ssot
+version: "3.1.0"
 description: >-
-  Manage the user's career archive, opportunities, career transitions, stage archives, job search, tailored resumes,
+  Maintain lifelong career evidence, explore jobs, internal moves and
+  founding opportunities, compare choices, and archive career stages.
+  Support informal exploration without a job search. Manage tailored resumes,
   applications, recruiter communication, interview preparation
   and debriefs, offer comparisons, and mainland China salary estimates.
   Use when the task concerns the user's employment or career decisions.
-  Generic writing, research reviews, and follow-up questions alone
+  Routine project management, generic writing and research reviews alone
   do not trigger this skill.
 disable-model-invocation: false
 license: MIT
 ---
 
-# resume-ssot（Agent 入口）
+# career-ssot（Agent 入口）
 
 人类只读 README.md；禁止对用户暴露 agent/ 与内部术语。
 
-**人类用户** → [README.md](README.md) · 示例 [在线预览](https://bak262.github.io/resume-ssot/fixtures/example-resume.html)
+**人类用户** → [README.md](README.md) · 示例 [在线预览](https://bak262.github.io/career-ssot/fixtures/example-resume.html)
 
 **Agent 安装** → [agent/INSTALL.md](agent/INSTALL.md)
 

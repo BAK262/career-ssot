@@ -126,7 +126,7 @@ def _html_to_pdf(in_path: Path, out_pdf: Path, paper: str, chrome_path: Path | N
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Compile HTML resume to PDF (resume-ssot).")
+    parser = argparse.ArgumentParser(description="Compile HTML resume to PDF (career-ssot).")
     parser.add_argument("--in", dest="in_path", required=True, help="Input .html/.htm")
     parser.add_argument("--out", dest="out_pdf", required=True, help="Output PDF path")
     parser.add_argument("--paper", choices=["A4", "Letter"], default="A4")
@@ -155,5 +155,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main(sys.argv[1:]))
     except Exception as exc:
-        print(f"[resume-ssot render_pdf.py] ERROR: {exc}", file=sys.stderr)
+        print(f"[career-ssot render_pdf.py] ERROR: {exc}", file=sys.stderr)
         raise

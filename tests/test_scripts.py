@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke tests for resume-ssot scripts."""
+"""Smoke tests for career-ssot scripts."""
 import json
 import re
 import tempfile

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HTML → PDF → preview PNGs (resume-ssot one-shot pipeline)."""
+"""HTML → PDF → preview PNGs (career-ssot one-shot pipeline)."""
 from __future__ import annotations
 
 import argparse
@@ -72,5 +72,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except Exception as exc:
-        print(f"[resume-ssot render_resume.py] ERROR: {exc}", file=sys.stderr)
+        print(f"[career-ssot render_resume.py] ERROR: {exc}", file=sys.stderr)
         raise SystemExit(1)

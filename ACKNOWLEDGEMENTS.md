@@ -1,6 +1,6 @@
 # Acknowledgements
 
-**resume-ssot** is an independent project by [BAK262](https://github.com/BAK262).
+**career-ssot** is an independent project by [BAK262](https://github.com/BAK262).
 It is **not** affiliated with, endorsed by, or maintained by the authors of the projects below.
 
 This kit **incorporates ideas and workflows** from earlier resume-related Agent Skills used during development, and **reimplements** them into a single SSOT-first package. It is **not** a direct fork of any one upstream repository.
@@ -41,4 +41,4 @@ If upstream publishes a license file, retain compatibility with that license whe
 
 Thanks to the authors and communities behind **resume-master** and **ASu Resume Skills** for exploring Agent-native resume workflows.
 
-If you maintain an upstream project and want a wording change, please [open an issue](https://github.com/BAK262/resume-ssot/issues).
+If you maintain an upstream project and want a wording change, please [open an issue](https://github.com/BAK262/career-ssot/issues).

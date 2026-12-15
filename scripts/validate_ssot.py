@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SSOT JSON validator for resume-ssot kit."""
+"""SSOT JSON validator for career-ssot kit."""
 import json
 import sys
 from pathlib import Path

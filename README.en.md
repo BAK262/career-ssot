@@ -1,9 +1,9 @@
-# Personal career archive and opportunity management
+# Career SSOT · Personal career management
 
 Keep evidence and reusable resumes across jobs. Record a transfer, a founding invitation or a job lead whenever it comes up. Compare options separately. At a career transition, archive completed opportunities and decisions with dated snapshots. Keep open conversations active. No search campaign or daily work tracking is required.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/BAK262/resume-ssot?style=flat&logo=github&label=stars&color=181717)](https://github.com/BAK262/resume-ssot/stargazers)
+[![GitHub Stars](https://img.shields.io/github/stars/BAK262/career-ssot?style=flat&logo=github&label=stars&color=181717)](https://github.com/BAK262/career-ssot/stargazers)
 [![中文](https://img.shields.io/badge/lang-中文-0078d4?style=flat)](README.md)
 
 Offer comparison includes a local editable board, source-backed shared dimensions, HR questions, quote versions, hypothetical scenarios, and mainland salary estimates. It distinguishes monthly cash, annual settlement, bonuses, and social/housing contributions. Export browser edits for AI-assisted file synchronization; personal offer data stays in your private workspace.
@@ -30,7 +30,7 @@ Offer comparison includes a local editable board, source-backed shared dimension
 ③ Paste a company’s job posting → get a one-page tailored version for that company (HTML / PDF / plain text)
 ```
 
-**See what the layout looks like →** [**Open the example resume in your browser**](https://bak262.github.io/resume-ssot/fixtures/example-resume.html) (fictional persona “Lin Xiaohang”, demo only · [source](https://github.com/BAK262/resume-ssot/blob/main/fixtures/example-resume.html))
+**See what the layout looks like →** [**Open the example resume in your browser**](https://bak262.github.io/career-ssot/fixtures/example-resume.html) (fictional persona “Lin Xiaohang”, demo only · [source](https://github.com/BAK262/career-ssot/blob/main/fixtures/example-resume.html))
 
 ---
 
@@ -53,7 +53,7 @@ Say **“update my resume / make an application version / update my experience /
 **Recommended · paste to your AI (no terminal)**
 
 ```text
-Install https://github.com/BAK262/resume-ssot into my global skills directory.
+Install https://github.com/BAK262/career-ssot into my global skills directory.
 I use: Cursor (change to Claude Code or Codex if needed)
 Tell me if it succeeded; on failure, place the full folder using the path table below and retry.
 ```
@@ -61,22 +61,22 @@ Tell me if it succeeded; on failure, place the full folder using the path table 
 **Or · one-line command (Cursor)**
 
 ```bash
-npx skills add BAK262/resume-ssot --agent cursor -g -y
+npx skills add BAK262/career-ssot --agent cursor -g -y
 ```
 
 **Manual install paths (copy the whole folder; must include SKILL.md)**
 
 | Tool | Path |
 |------|------|
-| Cursor | `~/.cursor/skills/resume-ssot/` (Windows: `%USERPROFILE%\.cursor\skills\resume-ssot\`) |
-| Claude Code | `~/.claude/skills/resume-ssot/` or project `.claude/skills/resume-ssot/` |
-| Codex | `~/.codex/skills/resume-ssot/` or `~/.agents/skills/resume-ssot/` |
+| Cursor | `~/.cursor/skills/career-ssot/` (Windows: `%USERPROFILE%\.cursor\skills\career-ssot\`) |
+| Claude Code | `~/.claude/skills/career-ssot/` or project `.claude/skills/career-ssot/` |
+| Codex | `~/.codex/skills/career-ssot/` or `~/.agents/skills/career-ssot/` |
 
 **After install, self-test with:**
 
 ```text
 Help me build a resume. Workspace: D:\career\ (change to your folder).
-Test whether resume-ssot is installed; if yes, tell me how to start from scratch.
+Test whether career-ssot is installed; if yes, tell me how to start from scratch.
 ```
 
 ---

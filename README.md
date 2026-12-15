@@ -1,4 +1,4 @@
-﻿# 个人职业档案与机会管理
+﻿# Career SSOT · 个人职业生涯管理系统
 
 个人资料和通用简历长期维护。工作中有了新成果，告诉 AI 自己做了什么、结果如何，就可以在下次求职时复用。日常任务和项目进度留在工作工具里。
 
@@ -6,10 +6,10 @@
 
 毕业、离职或转型后，可以说“整理上一阶段，保留还在谈的机会”。历史阶段按实际经历命名，保存当时的选择、简历和画像。可以只归档一部分。以后说“对照上一阶段，看看我选工作的标准有什么变化”即可回顾。
 
-每个岗位一个文件夹，简历、面试和谈薪材料直接放在一起。按日期排序即可看到同一次面试的复盘、录音和转写。已有工作区沿用原有约定。
+招聘类机会按岗位建档，每个岗位一个文件夹，简历、面试和谈薪材料直接放在一起。按日期排序即可看到同一次面试的复盘、录音和转写。已有工作区沿用原有约定。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/BAK262/resume-ssot?style=flat&logo=github&label=stars&color=181717)](https://github.com/BAK262/resume-ssot/stargazers)
+[![GitHub Stars](https://img.shields.io/github/stars/BAK262/career-ssot?style=flat&logo=github&label=stars&color=181717)](https://github.com/BAK262/career-ssot/stargazers)
 [![English](https://img.shields.io/badge/lang-English-555?style=flat)](README.en.md)
 
 现在也可以说：“整理已到 Offer 阶段的岗位，帮我比较方案。” **Offer 对比看板**支持手动编辑、材料提取、共同维度对照、待问清单与假设试算；薪酬测算用收入构成、逐月到账和多机会对比图展示，涵盖年度现金、社保公积金和奖金口径。相近条件合并填写，基础金额自动联动。未知项目保持待确认，手动修改可导出后交给 AI 同步。数据保留在你的求职文件夹。 更新时会核对公司、部门和岗位的当前名称，清理过时备注与待办，并同步本地资料名称及链接；已确认的信息直接更新到对应位置。
@@ -20,13 +20,13 @@
 
 **高校教研求职：** 可制作两页以内的学术简历，以教育、研究方向、论文、科研经历、学术交流和教学等常用栏目组织材料。突出个人研究贡献与项目组织能力，核对论文标签及投稿状态，导出可直接发送的PDF和纯文本。
 
-**适合：** 找实习 / 校招 / 换工作的人；项目多、要投很多不同岗位、或担心 AI 编造数字的人。
+**适用场景**包括积累工作成果、了解职业机会、比较留任与转岗、集中求职和回顾已结束的职业阶段。
 
 **不会搞砸：** 改错了可以重来；记不清的说「大约」或「不确定」即可。
 
 ---
 
-## 三分钟看懂
+## 三分钟看懂求职流程
 
 ```
 ① 装到你的 AI 助手（Cursor / Claude Code / Codex，复制一段话，约 1 分钟）
@@ -36,7 +36,7 @@
 ③ 粘贴某公司的岗位说明 → 得到针对该公司的一页投递版（HTML / PDF / 纯文本）
 ```
 
-**先看排版长什么样 →** [**在浏览器里打开示例简历**](https://bak262.github.io/resume-ssot/fixtures/example-resume.html)（虚构人物「林小航」，仅展示效果 · [源码](https://github.com/BAK262/resume-ssot/blob/main/fixtures/example-resume.html)）
+**先看排版长什么样 →** [**在浏览器里打开示例简历**](https://bak262.github.io/career-ssot/fixtures/example-resume.html)（虚构人物「林小航」，仅展示效果 · [源码](https://github.com/BAK262/career-ssot/blob/main/fixtures/example-resume.html)）
 
 ---
 
@@ -59,7 +59,7 @@
 **推荐 · 粘贴给 AI（不用开终端）**
 
 ```text
-帮我把 https://github.com/BAK262/resume-ssot 安装到全局 skills 目录。
+帮我把 https://github.com/BAK262/career-ssot 安装到全局 skills 目录。
 我用的工具是：Cursor（也可改成 Claude Code 或 Codex）
 装完告诉我是否成功；失败则按下方路径表手动放入完整文件夹后重试。
 ```
@@ -67,22 +67,22 @@
 **或者 · 一行命令（Cursor）**
 
 ```bash
-npx skills add BAK262/resume-ssot --agent cursor -g -y
+npx skills add BAK262/career-ssot --agent cursor -g -y
 ```
 
 **手动安装路径（整夹复制，须含 SKILL.md）**
 
 | 工具 | 路径 |
 |------|------|
-| Cursor | `~/.cursor/skills/resume-ssot/`（Windows：`%USERPROFILE%\.cursor\skills\resume-ssot\`） |
-| Claude Code | `~/.claude/skills/resume-ssot/` 或项目内 `.claude/skills/resume-ssot/` |
-| Codex | `~/.codex/skills/resume-ssot/` 或 `~/.agents/skills/resume-ssot/` |
+| Cursor | `~/.cursor/skills/career-ssot/`（Windows：`%USERPROFILE%\.cursor\skills\career-ssot\`） |
+| Claude Code | `~/.claude/skills/career-ssot/` 或项目内 `.claude/skills/career-ssot/` |
+| Codex | `~/.codex/skills/career-ssot/` 或 `~/.agents/skills/career-ssot/` |
 
 **装好后，用这句话自测：**
 
 ```text
 帮我做简历。工作区：D:\career\（请改成你的文件夹）。
-测试一下 resume-ssot 是否安装成功；成功的话告诉我接下来怎么从零开始。
+测试一下 career-ssot 是否安装成功；成功的话告诉我接下来怎么从零开始。
 ```
 
 ---
