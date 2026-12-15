@@ -1,8 +1,9 @@
 {
   "updated_at": "2026-01-01T00:00:00+08:00",
   "schema_version": "1.0.0",
+  "career_preferences": [],
   "owner": "示例候选人",
-  "sources": ["ssot.json", "application-tracker.html", "resumes/*"],
+  "sources": ["_内部/经历档案.json", "01 机会看板/投递进度.html", "04 机会档案/*"],
   "identity_one_liner": "一句话：学科传统 + 能力柱 + 人机场景交付口径",
   "academic_lineage": {
     "program": "",

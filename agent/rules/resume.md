@@ -74,7 +74,7 @@ skills 行每个工具/能力须至少对应一条 engagement 的 `tools` 或 bu
 **投递版优先**从 HTML 导出（与 HR 看到的 PDF 一致）：
 
 ```powershell
-python scripts/export_plain.py --from-html "04 岗位档案/公司 - 岗位/简历源稿.html" --in _内部/经历档案.json --out "04 岗位档案/公司 - 岗位/网申文本.txt"
+python scripts/export_plain.py --from-html "04 机会档案/公司 - 岗位/简历源稿.html" --in _内部/经历档案.json --out "04 机会档案/公司 - 岗位/网申文本.txt"
 ```
 
 无 HTML 时可先导出事实清单，供选材参考（尚未经过栏目与叙事编排，不作为成品交付）：

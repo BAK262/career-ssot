@@ -1,8 +1,8 @@
 ---
 name: resume-ssot
-version: "2.23.0"
+version: "3.0.0"
 description: >-
-  Manage the user's career archive, job search, tailored resumes,
+  Manage the user's career archive, opportunities, career transitions, stage archives, job search, tailored resumes,
   applications, recruiter communication, interview preparation
   and debriefs, offer comparisons, and mainland China salary estimates.
   Use when the task concerns the user's employment or career decisions.
@@ -31,12 +31,12 @@ license: MIT
 | -------------------------- | ------------------ |
 | _内部/经历档案.json                  | 经历档案（AI 维护，不用打开）   |
 | 03 通用简历/版本名/简历源稿.html         | 通用版简历              |
-| 04 岗位档案/公司 - 岗位/简历源稿.html       | 投递版简历              |
+| 04 机会档案/公司 - 岗位/简历源稿.html       | 投递版简历              |
 | 网申文本.txt                       | 网申粘贴文本             |
-| 01 求职看板/可投岗位.html    | 可投岗位表              |
-| 01 求职看板/投递进度.html   | 投递进度表              |
-| 01 求职看板/Offer对比.html      | Offer 对比看板          |
-| _内部/求职画像.json     | 求职画像（技能/偏好）   |
+| 01 机会看板/可投岗位.html    | 可投岗位表              |
+| 01 机会看板/投递进度.html   | 投递进度表              |
+| 01 机会看板/Offer对比.html      | Offer 对比看板          |
+| _内部/职业画像.json     | 职业画像（技能/偏好）   |
 | YYYY-MM-DD_事项_复盘.md          | 面试复盘（单岗）           |
 | 05 职业决策/跨岗位面试复盘.md | 暴露台账（跨岗）         |
 
@@ -47,6 +47,7 @@ license: MIT
 | 意图                  | 读                                                          |
 | ------------------- | ---------------------------------------------------------- |
 | 任何任务开始前             | [agent/ROUTER.md](agent/ROUTER.md)                         |
+| 记录机会、职业选择、阶段归档、复用历史 | [职业阶段](agent/workflows/career.md) |
 | 从 GitHub 安装            | [agent/INSTALL.md](agent/INSTALL.md)                       |
 | 设计边界 / legacy skill | [agent/DESIGN.md](agent/DESIGN.md)                         |
 | 初始化                 | [agent/workflows/init.md](agent/workflows/init.md)         |

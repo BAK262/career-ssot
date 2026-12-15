@@ -7,7 +7,7 @@
   "market": "cn",
   "scan_roots": [],
   "job_match": {
-    "board": "01 求职看板/可投岗位.html",
+    "board": "01 机会看板/可投岗位.html",
     "scratch": "_内部/临时",
     "hard_filters": {
       "cities": [],

@@ -15,8 +15,8 @@
 Offer 看板（Node.js 18+，无第三方依赖）：
 
 ```bash
-node scripts/render_offer_board.js --input fixtures/example-offers.json --out "/private/workspace/01 求职看板/Offer对比.html"
-node scripts/render_offer_board.js --input "/private/workspace/01 求职看板/Offer对比.html" --merge /private/export.json --out "/private/workspace/01 求职看板/Offer对比.html"
+node scripts/render_offer_board.js --input fixtures/example-offers.json --out "/private/workspace/01 机会看板/Offer对比.html"
+node scripts/render_offer_board.js --input "/private/workspace/01 机会看板/Offer对比.html" --merge /private/export.json --out "/private/workspace/01 机会看板/Offer对比.html"
 node tests/test_offer_board.js
 node tests/test_offer_app.js
 ```
@@ -31,7 +31,7 @@ python scripts/validate_ssot.py fixtures/example-ssot.json
 python scripts/render_resume.py --in "03 通用简历/产业版/简历源稿.html" --out "03 通用简历/产业版/姓名_学校.pdf" --preview-dir "_内部/临时/预览"
 
 # Plain text for ATS (prefer --from-html on tailored resumes)
-python scripts/export_plain.py --from-html "04 岗位档案/公司 - 岗位/简历源稿.html" --in _内部/经历档案.json --out "04 岗位档案/公司 - 岗位/网申文本.txt"
+python scripts/export_plain.py --from-html "04 机会档案/公司 - 岗位/简历源稿.html" --in _内部/经历档案.json --out "04 机会档案/公司 - 岗位/网申文本.txt"
 
 # Smoke tests (no Chrome required)
 python tests/test_scripts.py
@@ -64,3 +64,13 @@ python tests/test_scripts.py
 After editing HTML: `render_resume.py` → read preview PNG for page count and overflow → adjust CSS or content before delivery.
 
 See also [CONTRIBUTING.md](../CONTRIBUTING.md) for schema change checklist.
+
+## 阶段快照
+
+已保存为标准内嵌 JSON 的个人看板，先核对草稿与文件差异。逐表选择，输出目录须已存在。示例路径运行前补齐为绝对路径。
+
+```bash
+python scripts/stage_snapshot.py "01 机会看板/投递进度.html" "07 历史阶段/阶段名/01 机会看板/投递进度.html" --id example-a --id example-b
+```
+
+整表归档才用 `--all` 替换 ID 参数。快照仅供私下查阅，展开行可见全部原始字段，含薪酬等隐私。仅取落盘数据，不执行脚本，不覆盖已有文件，不删除当前记录。非标准数据或重复 ID 先核实，禁止执行未知 JS 提取记录。

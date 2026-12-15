@@ -2,12 +2,14 @@
 """Smoke tests for resume-ssot scripts."""
 import json
 import re
+import tempfile
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from stage_snapshot import snapshot, read_board
 from export_plain import _ResumeHTMLParser
 FIXTURE = ROOT / "fixtures" / "example-ssot.json"
 HTML = ROOT / "fixtures" / "example-resume.html"
@@ -143,11 +145,39 @@ def test_compact_header_contacts() -> None:
     assert parser.header_lines == ["13900000000 x@example.com GitHub"]
 
 
+def test_stage_snapshot() -> None:
+    with tempfile.TemporaryDirectory() as directory:
+        folder = Path(directory)
+        for name, template in [
+            ("投递进度", "application-tracker.html"),
+            ("可投岗位", "job-match-board.html"),
+            ("Offer对比", "offer-board/board.html"),
+        ]:
+            source = folder / (name + ".html")
+            source.write_bytes((ROOT / "templates" / template).read_bytes())
+            read_board(source)
+        source = folder / "投递进度.html"
+        data = 'const initialRecords = [{"id":"a","note":"<script>"},{"id":"b","note":"private"}];'
+        source.write_text(data, encoding="utf-8")
+        target = folder / "history.html"
+        assert snapshot(source, target, ["a"]) == 1
+        output = target.read_text(encoding="utf-8")
+        assert "&lt;script&gt;" in output and "<script>" not in output and "private" not in output
+        for selection, error in [(["a"], FileExistsError), (["unknown"], ValueError), ([], ValueError)]:
+            try:
+                snapshot(source, target, selection)
+            except error:
+                continue
+            raise AssertionError("Unsafe archive operation")
+        assert target.read_text(encoding="utf-8") == output
+        assert source.read_text(encoding="utf-8") == data
+
+
 def test_workspace_paths() -> None:
     templates = ROOT / "templates"
     config = json.loads((templates / "config.example.json").read_text(encoding="utf-8-sig"))
     assert config["final_resume"] == "03 通用简历/产业版/简历源稿.html"
-    assert config["job_match"]["board"] == "01 求职看板/可投岗位.html"
+    assert config["job_match"]["board"] == "01 机会看板/可投岗位.html"
     photo = "../../" + config["photo_path"].replace(" ", "%20")
     assert photo in (templates / "resume-industry.html").read_text(encoding="utf-8")
     for source, targets in [
@@ -161,6 +191,7 @@ def test_workspace_paths() -> None:
 
 
 if __name__ == "__main__":
+    test_stage_snapshot()
     test_workspace_paths()
     test_validate_fixture()
     test_starter_has_required_top()

@@ -18,9 +18,9 @@
 
 |----|------|
 
-| 进度表 | `01 求职看板/投递进度.html`（无则从 `templates/application-tracker.html` 复制） |
+| 进度表 | `01 机会看板/投递进度.html`（无则从 `templates/application-tracker.html` 复制） |
 
-| 可投表 | `01 求职看板/可投岗位.html`（可选，有则联动） |
+| 可投表 | `01 机会看板/可投岗位.html`（可选，有则联动） |
 
 | 存储键 | 进度表 `resume-ssot-application-tracker-v1`（旧键 `offer-skills-application-tracker-v1` 自动迁入）；可投表 `resume-ssot-job-match-state-v3`（`deleted` + `categories`；旧 dismissed/state 键自动迁入） |
 

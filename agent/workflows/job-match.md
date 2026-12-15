@@ -13,10 +13,10 @@
 | 项 | 说明 |
 | --- | --- |
 | 经历档案 | `_内部/经历档案.json` 已有可用事实 |
-| 正式表 | `01 求职看板/可投岗位.html`（无则从 `templates/job-match-board.html` 复制） |
+| 正式表 | `01 机会看板/可投岗位.html`（无则从 `templates/job-match-board.html` 复制） |
 | 硬过滤 | 读 `_内部/项目配置.json` → `job_match.hard_filters`；无则从经历档案地点/入职窗口推断，**先确认再搜** |
-| 投递进度 | `01 求职看板/投递进度.html`（无则从模板复制；见 [offer.md](offer.md)） |
-| 求职画像 | `_内部/求职画像.json`（无则先走 [candidate-profile.md](candidate-profile.md)） |
+| 投递进度 | `01 机会看板/投递进度.html`（无则从模板复制；见 [offer.md](offer.md)） |
+| 职业画像 | `_内部/职业画像.json`（无则先走 [candidate-profile.md](candidate-profile.md)） |
 
 **信息源（平等，无平台优先级）**
 
@@ -42,21 +42,21 @@
 ## 流水线
 
 ```
-0 求职画像 → 1 脑暴 brief → 2 实搜并核对 JD → 3 审计入库 JOBS
+0 职业画像 → 1 脑暴 brief → 2 实搜并核对 JD → 3 审计入库 JOBS
 ```
 
-### 0 · 求职画像（扩岗前默认）
+### 0 · 职业画像（扩岗前默认）
 
-走 [candidate-profile.md](candidate-profile.md)：读经历档案 + 投递进度 + 已投投递版 → 更新 `_内部/求职画像.json`。
+走 [candidate-profile.md](candidate-profile.md)：读经历档案 + 投递进度 + 已投投递版 → 更新 `_内部/职业画像.json`。
 
 - 扩面/刷新岗位表前**默认执行**；若 `updated_at` 早于投递进度或档案 `meta.updated_at`，必须刷新
 - 用户明确说「画像不用更新」可跳过
 
 ### 1 · 关键词脑暴（1 agent）
 
-读求职画像、经历档案和上述两张表，按本轮目标确定公司与关键词。
+读职业画像、经历档案和上述两张表，按本轮目标确定公司与关键词。
 
-- 画像 `role_directions`、`keywords`（含 negative）、`job_preferences`、`audit_axes` **优先继承**到 brief
+- 先核对当前条件是否仍适用，长期偏好仅作软参考，已过期的入职窗口、校招身份及地域限制不继承。画像 `role_directions`、`keywords`（含 negative）、`job_preferences`、`audit_axes` **优先继承**到 brief
 - `ssot_summary` 可压缩自 `identity_one_liner` 与能力柱
 - **本轮默认**：`priority: 1` 填 **3–5 家**并只搜这些；2/3 作扩面候选，**用户说扩面再开**
 - 本步**不**编造具体在招岗位名
@@ -150,7 +150,7 @@ If the user chooses a platform MCP/CLI fallback and `boss-agent` is configured, 
 
 **标准从哪来**
 
-- `_内部/求职画像.json`（强项、边界、want/avoid、audit_axes、已投行为）
+- `_内部/职业画像.json`（强项、边界、want/avoid、audit_axes、已投行为）
 - 经历档案专业、届别、履历边界
 - `config.job_match` 与 brief 硬过滤
 - 用户本会话偏好与否决

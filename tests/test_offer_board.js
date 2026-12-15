@@ -19,7 +19,7 @@ const unsafe=C.clone(base);unsafe.records[0].cells.company.value='</script><scri
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawnSync}=require('node:child_process');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'offer-render-test-'));
 try {
-  const input=path.join(dir,'data.json'),out=path.join(dir,'01 求职看板 Offer对比.html'),exportFile=path.join(dir,'export.json'),script=path.resolve(__dirname,'../scripts/render_offer_board.js');
+  const input=path.join(dir,'data.json'),out=path.join(dir,'01 机会看板 Offer对比.html'),exportFile=path.join(dir,'export.json'),script=path.resolve(__dirname,'../scripts/render_offer_board.js');
   fs.writeFileSync(input,JSON.stringify(base));
   assert.equal(spawnSync(process.execPath,[script,'--input',input,'--out',out]).status,0);
   const original=fs.readFileSync(out,'utf8');

@@ -2,6 +2,8 @@
 
 > 模式选择 → [ROUTER.md](../ROUTER.md)。
 
+无需先建求职轮次。仅记录机会、决策或阶段时按[职业阶段](career.md)按需建档。扫描排除历史阶段，防止旧结论回写当前状态。
+
 ## Mode A · scan
 
 1. 工作区无 SSOT → 复制 `templates/ssot-starter.json` 到 `_内部/经历档案.json`，按需从 `templates/config.example.json` 创建 `_内部/项目配置.json`（**自动**，不对用户讲命令）

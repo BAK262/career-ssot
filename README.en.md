@@ -1,4 +1,6 @@
-# Talk through your experience, one-page resume per role
+# Personal career archive and opportunity management
+
+Keep evidence and reusable resumes across jobs. Record a transfer, a founding invitation or a job lead whenever it comes up. Compare options separately. At a career transition, archive completed opportunities and decisions with dated snapshots. Keep open conversations active. No search campaign or daily work tracking is required.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/BAK262/resume-ssot?style=flat&logo=github&label=stars&color=181717)](https://github.com/BAK262/resume-ssot/stargazers)
