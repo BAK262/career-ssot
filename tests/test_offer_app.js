@@ -97,3 +97,21 @@ assert.ok(parts[1]>0&&parts[2]>0);
 assert.equal(C.money(parts[0]+parts[1]+parts[2]),annual.net);
 assert.match(chart.node('#content').innerHTML,/月薪到账.*年终奖到账.*补贴及其他现金到账.*双边公积金/);
 assert.equal(chart.units.incomeGroup({name:'博士后补贴',frequency:'annual',kind:'variable',tax:'bonus'}),'incomeOther');
+
+storage.clear();
+const ranking=C.clone(seed);
+ranking.boardId='ranking-test';
+ranking.records=['Unknown','Cash','Housing','Equal'].map((name,i)=>{
+  const r=C.clone(seed.records[0]);
+  r.id=name;
+  r.cells.company=C.cell(name);
+  if(!i)r.cells.components.value[0].amount=null;
+  if(i>=2)r.cells.contributions.value=[{...C.contribution(),category:'housing',employee:100,employer:500,from:'2026-01',to:'2028-12'}];
+  return r;
+});
+const ranked=app(ranking);
+const names=()=>Array.from(ranked.node('#content').innerHTML.matchAll(/class="offer-company">([^<]+)/g),m=>m[1]);
+assert.deepEqual(names(),['Housing','Equal','Cash','Unknown']);
+ranked.node('#chartMode').focus=()=>{};
+ranked.click({id:'chartMode'});
+assert.deepEqual(names(),['Housing','Equal','Cash','Unknown']);

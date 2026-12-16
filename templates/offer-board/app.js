@@ -141,6 +141,8 @@
       const housing=C.known(result.housingPersonal)&&C.known(result.housingEmployer)?C.money(result.housingPersonal+result.housingEmployer):null;
       return {offer,result,parts:cashParts(offer,result,housing),amounts:[result.blocked?null:result.net,result.blocked?null:housing,result.gross]};
     });
+    const total=({amounts:[net,housing]})=>C.known(net)&&C.known(housing)?C.money(net+housing):-Infinity;
+    compare.sort((a,b)=>total(b)-total(a));
     if(compare.length>0){
       const max=Math.max(1,...compare.map(x=>x.parts.reduce((s,n)=>s+Math.max(0,n??0),0)));
       const minima=labels.map((_,i)=>Math.min(...compare.map(x=>x.amounts[i]).filter(C.known)));
@@ -149,7 +151,7 @@
         const diff=Math.round((n-minima[i])/10000);
         return 'ABC'[i]+(diff?'+'+diff:'');
       };
-      html+=`<section class="chart-panel"><div class="offer-chart-header"><h3>各机会年度现金对比</h3><button type="button" id="chartMode" class="quiet small" aria-label="切换保密模式" aria-pressed="${privateChart}">模式：${privateChart?'保密':'公开'}</button></div><p class="help">${privateChart?'单位：万元。A、B、C 分别代表税后到账、双边公积金、税前总额的列内最低值，差额四舍五入到整数。':'按月薪、年终奖、其他现金依次加入后的到账增量绘制，公积金另列。条件未齐时仅列已录税前小计。'}</p><div class="cash-key">${partNames.map((name,i)=>'<span><i class="cash-part part-'+i+'"></i>'+name+'</span>').join('')}</div><div class="offer-bars">`;
+      html+=`<section class="chart-panel"><div class="offer-chart-header"><h3>各机会年度现金对比</h3><button type="button" id="chartMode" class="quiet small" aria-label="切换保密模式" aria-pressed="${privateChart}">模式：${privateChart?'保密':'公开'}</button></div><p class="help">按税后到账与双边公积金合计降序，资料不全的机会排在末尾。${privateChart?'单位：万元。A、B、C 分别代表税后到账、双边公积金、税前总额的列内最低值，差额四舍五入到整数。':'按月薪、年终奖、其他现金依次加入后的到账增量绘制，公积金另列。条件未齐时仅列已录税前小计。'}</p><div class="cash-key">${partNames.map((name,i)=>'<span><i class="cash-part part-'+i+'"></i>'+name+'</span>').join('')}</div><div class="offer-bars">`;
       for(const {offer,result,amounts,parts} of compare){
         const extras=(C.val(offer,'components')||[]).filter(p=>(scenario!=='fixed'||p.kind==='fixed')&&(incomeGroup(p)!=='incomeSalary'||p.packageIncluded===false)&&!['equity','reimbursement'].includes(p.kind)&&(!p.from||p.from.slice(0,4)<=calcYear)&&(!p.to||p.to.slice(0,4)>=calcYear));
         const extraNotes=extras.map(p=>`<small>${esc(p.name||'其他收入')} ${p.frequency==='monthly'?fmt(p.amount,'k')+'/月':fmt(p.amount)}${p.bonusRange?`（${esc(p.bonusRange)}）`:''}${p.packageIncluded===false?'（未计入）':''}</small>`).join('');
