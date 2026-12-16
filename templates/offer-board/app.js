@@ -41,6 +41,7 @@
   }
   const incomeRows=[['incomeSalary','税前月薪'],['incomeBonus','税前年终奖'],['incomeOther','补贴及其他现金'],['incomeTotal','完整年度税前合计（试算）']];
   function incomeGroup(p){
+    if(/博(?:士)?后.*(?:补贴|补助)/.test(p.name))return 'incomeOther';
     if(p.displayGroup)return p.displayGroup;
     if(/补贴|津贴|补助|车补|餐补|房补/.test(p.name))return 'incomeOther';
     if(p.frequency==='monthly'&&['fixed','variable'].includes(p.kind))return 'incomeSalary';
@@ -50,21 +51,21 @@
   const yuan=n=>C.known(n)?n.toLocaleString('zh-CN')+' 元':'待确认';
   function incomeText(r,k){
     const all=C.val(r,'components')||[];
-    const items=all.filter(p=>incomeGroup(p)===k);
+    const items=all.filter(p=>incomeGroup(p)===k&&(k!=='incomeSalary'||p.packageIncluded!==false));
     if(k==='incomeTotal'){
-      const annual=all.filter(p=>p.packageIncluded!==false&&['monthly','annual'].includes(p.frequency)&&['fixed','variable'].includes(p.kind)&&(!p.from||p.from.slice(0,4)<=calcYear)&&(!p.to||p.to.slice(0,4)>=calcYear));
+      const annual=all.filter(p=>p.packageIncluded!==false&&['monthly','annual'].includes(p.frequency)&&['fixed','variable','once'].includes(p.kind)&&(!p.from||p.from.slice(0,4)<=calcYear)&&(!p.to||p.to.slice(0,4)>=calcYear));
       return annual.length&&annual.every(p=>C.known(p.amount))?yuan(C.money(annual.reduce((n,p)=>n+p.amount*(p.frequency==='monthly'?12:1),0))):'待确认';
     }
     if(k==='incomeSalary')return items.length&&items.every(p=>C.known(p.amount))?yuan(C.money(items.reduce((n,p)=>n+p.amount,0))):'待确认';
     const periods={annual:'/年',monthly:'/月',once:'/次'};
     return items.map(p=>{
       const suffix=k==='incomeOther'?(periods[p.frequency]||''):(p.bonusRange?'（'+p.bonusRange+'）':'');
-      return p.name+' '+yuan(p.amount)+suffix;
+      return p.name+' '+yuan(p.amount)+suffix+(p.packageIncluded===false?'（未计入）':'');
     }).join('\n')||'待补充';
   }
   function renderTable(list){
     const scroller=$('#comparison-table')?.parentElement;const scrollTop=scroller?.scrollTop||0,scrollLeft=scroller?.scrollLeft||0;
-    let html=`<div class="controls"><label><input id="unknownOnly" type="checkbox" ${unknownOnly?'checked':''}> 只看待补充</label><a href="#salary-analysis">薪酬分析 ↓</a><span class="help">月度金额用 k（千元），年度及一次性金额用 w（万元）。点击内容编辑，自动计算。未知留空，明确没有填 0。</span></div><div class="table-wrap"><table class="compare compact" id="comparison-table"><thead><tr><th>对比项目</th>${list.map(r=>`<th><button class="cell-edit" data-inline="${esc(r.id)}" data-key="company">${esc(title(r))}</button></th>`).join('')}</tr></thead><tbody>`;
+    let html=`<div class="controls"><label><input id="unknownOnly" type="checkbox" ${unknownOnly?'checked':''}> 只看待补充</label><a href="#salary-analysis">薪酬分析 ↓</a><span class="help">月度金额用 k（千元），年度及一次性金额用 w（万元）。点击内容编辑，自动计算。未知留空，明确没有填 0。</span></div><div class="table-wrap"><table class="compare compact" id="comparison-table" style="--offers:${list.length}"><thead><tr><th>对比项目</th>${list.map(r=>`<th><button class="cell-edit" data-inline="${esc(r.id)}" data-key="company">${esc(title(r))}</button></th>`).join('')}</tr></thead><tbody>`;
     const row=(k,label)=>`<tr><th>${esc(label)}</th>${list.map(r=>`<td><button class="cell-edit" data-inline="${esc(r.id)}" data-key="${k}">${esc(displayValue(r,k))}</button></td>`).join('')}</tr>`;
     for(const [name,fields]of C.comparisonGroups){
       let entries=fields.filter(([k])=>k!=='company');
@@ -103,6 +104,18 @@
     html+='<details><summary>逐月数值明细</summary><div class="table-wrap"><table><thead><tr><th>发放月</th><th>税前现金</th><th>个人缴费</th><th>预扣税</th><th>预计到账</th><th>公积金个人</th><th>公积金单位</th></tr></thead><tbody>'+result.rows.map(x=>`<tr><td>${x.month}</td>${[x.gross,x.employee,result.blocked?null:x.tax,result.blocked?null:x.net,x.housingPersonal,x.housingEmployer].map(n=>`<td class="numbers">${fmt(n,'k')}</td>`).join('')}</tr>`).join('')+'</tbody></table></div></details>';
     $('#content').innerHTML=html;
   }
+  const partNames=['月薪到账','年终奖到账','补贴及其他现金到账','双边公积金'];
+  function cashParts(offer,result,housing){
+    if(result.blocked)return [];
+    const subtotal=groups=>{
+      const copy={...offer,cells:{...offer.cells,components:{...offer.cells.components}}};
+      copy.cells.components.value=C.val(offer,'components').filter(p=>groups.includes(incomeGroup(p)));
+      return C.calculate(copy,calcYear,scenario,bonusMode).net;
+    };
+    const salary=subtotal(['incomeSalary']),withBonus=subtotal(['incomeSalary','incomeBonus']);
+    if(!C.known(salary)||!C.known(withBonus))return [];
+    return [salary,C.money(withBonus-salary),C.money(result.net-withBonus),housing];
+  }
   function salaryCharts(r,result,fixed){
     const target=C.calculate(r,calcYear,'target',bonusMode);
     const onceRecord=C.clone(r);onceRecord.cells.components.value=onceRecord.cells.components.value.filter(p=>p.kind==='once');
@@ -126,21 +139,21 @@
     const compare=records().map(offer=>{
       const result=C.calculate(offer,calcYear,scenario,bonusMode);
       const housing=C.known(result.housingPersonal)&&C.known(result.housingEmployer)?C.money(result.housingPersonal+result.housingEmployer):null;
-      return {offer,result,amounts:[result.blocked?null:result.net,result.blocked?null:housing,result.gross]};
+      return {offer,result,parts:cashParts(offer,result,housing),amounts:[result.blocked?null:result.net,result.blocked?null:housing,result.gross]};
     });
-    if(compare.length>1){
-      const max=Math.max(1,...compare.map(x=>x.result.gross??0));
+    if(compare.length>0){
+      const max=Math.max(1,...compare.map(x=>x.parts.reduce((s,n)=>s+Math.max(0,n??0),0)));
       const minima=labels.map((_,i)=>Math.min(...compare.map(x=>x.amounts[i]).filter(C.known)));
       const chartAmount=(n,i)=>{
         if(!privateChart||!C.known(n))return fmt(n);
         const diff=Math.round((n-minima[i])/10000);
         return 'ABC'[i]+(diff?'+'+diff:'');
       };
-      html+=`<section class="chart-panel"><div class="offer-chart-header"><h3>各机会年度现金对比</h3><button type="button" id="chartMode" class="quiet small" aria-label="切换保密模式" aria-pressed="${privateChart}">模式：${privateChart?'保密':'公开'}</button></div><p class="help">${privateChart?'单位：万元。A、B、C 分别代表税后到账、双边公积金、税前总额的列内最低值，差额四舍五入到整数。':'条形按同一发放年份的税前现金绘制。条件未齐时展示已录小计。'}</p><div class="offer-bars">`;
-      for(const {offer,result,amounts} of compare){
-        const bonuses=(C.val(offer,'components')||[]).filter(p=>scenario!=='fixed'&&p.frequency==='annual'&&p.kind==='variable'&&(!p.from||p.from.slice(0,4)<=calcYear)&&(!p.to||p.to.slice(0,4)>=calcYear));
-        const bonusNotes=bonuses.map(p=>`<small>${esc(p.name||'年终奖')} ${fmt(p.amount)}${p.bonusRange?`（${esc(p.bonusRange)}）`:''}</small>`).join('');
-        html+=`<div class="offer-bar"><span class="offer-company">${esc(title(offer))}<small>${esc(C.val(offer,'position'))}</small><small>${esc(C.val(offer,'city'))}</small></span><div class="offer-plot"><div class="offer-track"><i style="width:${Math.max(0,result.gross??0)/max*100}%"></i></div>${privateChart?'':`<small>税前月薪 ${esc(incomeText(offer,'incomeSalary'))}</small>${bonusNotes}`}</div>${amounts.map((n,i)=>`<strong>${chartAmount(n,i)}<small>${labels[i]}</small></strong>`).join('')}</div>`;
+      html+=`<section class="chart-panel"><div class="offer-chart-header"><h3>各机会年度现金对比</h3><button type="button" id="chartMode" class="quiet small" aria-label="切换保密模式" aria-pressed="${privateChart}">模式：${privateChart?'保密':'公开'}</button></div><p class="help">${privateChart?'单位：万元。A、B、C 分别代表税后到账、双边公积金、税前总额的列内最低值，差额四舍五入到整数。':'按月薪、年终奖、其他现金依次加入后的到账增量绘制，公积金另列。条件未齐时仅列已录税前小计。'}</p><div class="cash-key">${partNames.map((name,i)=>'<span><i class="cash-part part-'+i+'"></i>'+name+'</span>').join('')}</div><div class="offer-bars">`;
+      for(const {offer,result,amounts,parts} of compare){
+        const extras=(C.val(offer,'components')||[]).filter(p=>(scenario!=='fixed'||p.kind==='fixed')&&(incomeGroup(p)!=='incomeSalary'||p.packageIncluded===false)&&!['equity','reimbursement'].includes(p.kind)&&(!p.from||p.from.slice(0,4)<=calcYear)&&(!p.to||p.to.slice(0,4)>=calcYear));
+        const extraNotes=extras.map(p=>`<small>${esc(p.name||'其他收入')} ${p.frequency==='monthly'?fmt(p.amount,'k')+'/月':fmt(p.amount)}${p.bonusRange?`（${esc(p.bonusRange)}）`:''}${p.packageIncluded===false?'（未计入）':''}</small>`).join('');
+        html+=`<div class="offer-bar"><span class="offer-company">${esc(title(offer))}<small>${esc(C.val(offer,'position'))}</small><small>${esc(C.val(offer,'city'))}</small></span><div class="offer-plot"><div class="offer-track">${parts.map((n,i)=>'<i class="cash-part part-'+i+'" style="width:'+Math.max(0,n??0)/max*100+'%"'+(privateChart?'':' title="'+partNames[i]+' '+yuan(n)+'"')+'></i>').join('')}</div>${privateChart?'':`<small>税前月薪 ${esc(incomeText(offer,'incomeSalary'))}</small>${extraNotes}`}</div>${amounts.map((n,i)=>`<strong>${chartAmount(n,i)}<small>${labels[i]}</small></strong>`).join('')}</div>`;
 
       }
       html+='</div></section>';
@@ -148,7 +161,7 @@
     return html;
   }
   const schemas={
-    components:[['name','项目名'],['kind','收入性质','fixed|固定,variable|浮动,once|一次性,equity|股权（单列）,reimbursement|报销（单列）'],['amount','每次金额','incomeMoney'],['displayGroup','展示分组','|自动,incomeSalary|税前月薪,incomeBonus|税前年终奖,incomeOther|补贴及其他现金'],['bonusRange','年度奖金浮动范围（如 0–6 个月）'],['frequency','发放频次','monthly|每月,annual|每年,once|一次'],['from','开始月（留空沿用入职月）；一次性需填','month'],['to','结束月（周期项目）','month'],['payMonth','年度项目发放月 1–12','number'],['tax','计税处理','wage|工资综合所得,bonus|符合条件的全年一次性奖,exempt|有依据免税,unknown|待核实'],['trial','月项目参与试用期折扣','boolean'],['terms','发放、首年折算、返还条件'],['source','免税适用依据']],
+    components:[['name','项目名'],['kind','收入性质','fixed|固定,variable|浮动,once|一次性,equity|股权（单列）,reimbursement|报销（单列）'],['amount','每次金额','incomeMoney'],['packageIncluded','计入薪酬试算（默认是）','boolean'],['displayGroup','展示分组','|自动,incomeSalary|税前月薪,incomeBonus|税前年终奖,incomeOther|补贴及其他现金'],['bonusRange','年度奖金浮动范围（如 0–6 个月）'],['frequency','发放频次','monthly|每月,annual|每年,once|一次'],['from','开始月（留空沿用入职月）；一次性需填','month'],['to','结束月（周期项目）','month'],['payMonth','年度项目发放月 1–12','number'],['tax','计税处理','wage|工资综合所得,bonus|符合条件的全年一次性奖,exempt|有依据免税,unknown|待核实'],['trial','月项目参与试用期折扣','boolean'],['terms','发放、首年折算、返还条件'],['source','免税适用依据']],
     contributions:[['name','险种／项目名'],['category','类别','social|社会保险,housing|公积金,annuity|企业年金／其他'],['mode','输入方式','amount|直接填月缴额,rate|基数与比例'],['employee','个人','fee'],['employer','单位','fee'],['base','申报基数（比例模式）','money'],['min','基数下限（比例模式）','money'],['max','基数上限（比例模式）','money'],['fixed','个人额外固定费用','money'],['rounding','取整','cent|分,yuan|元'],['from','缴费开始月','month'],['to','缴费结束／政策有效月','month'],['deduct','个人部分已确认可税前扣除','boolean'],['source','缴费地、政策来源与核验日']],
     taxYears:[['year','年度','number'],['income','其他综合所得收入额（非应纳税所得额；无则0）','annualMoney'],['deduction','其他所得允许扣除（不含6w及本表已计扣除）','annualMoney'],['withheld','其他所得已预扣税（无则0）','annualMoney'],['annualSpecial','全年专项附加扣除（含未就业月份，按实际资格）','annualMoney'],['bonusUsed','其他单位已用本年奖金单独计税','boolean'],['source','依据与年度假设']],
     custom:[['name','比较项'],['value','内容'],['source','出处／确认程度']]
@@ -171,7 +184,7 @@
     else if(schemas[k]){editRows=C.clone(C.val(r,k)||[]);$('#editBody').innerHTML='';renderRows();}
     else{const def=C.groups.flatMap(g=>g[2]).find(x=>x[0]===k),c=r.cells[k]||C.cell();$('#editTitle').textContent=C.comparisonGroups.flatMap(g=>g[1]).find(x=>x[0]===k)?.[1]||def?.[1]||k;$('#editBody').innerHTML=`<label>内容${input('value',C.bundles[k]?C.bundledValue(r,k):k==='start'&&/^\d{4}-\d{2}$/.test(c.value||'')?'':c.value,fieldType(k,def?.[2]))}</label>${k==='start'?'<p class="help">'+(/^\d{4}-\d{2}$/.test(c.value||'')?'原记录为 '+esc(c.value)+'，请选择具体日期。':'')+'首月工资按测算条件中的已确认系数计算。</p>':''}`;}
     $('#editor').showModal();}
-  function renderRows(){const k=editAction,legacyTerms=$('#editForm').elements.namedItem?.('legacyTerms')?.value??C.bundledValue(editable(),'bonusTerms'),feeTerms=$('#editForm').elements.namedItem?.('feeTerms')?.value??C.val(editable(),'contributionTerms');$('#editTitle').textContent=({components:'收入项目',contributions:'缴费项目',taxYears:'年度税务背景',custom:'自定义比较项'})[k];$('#editBody').innerHTML=`<p class="help">每笔收入只添加一次，奖金与额外薪月请先核对是否为同一笔。周期收入的开始月留空沿用入职月份，结束月留空表示持续发放。缴费可直接填月额，或选择基数与比例自动计算。</p>${editRows.map((row,i)=>`<div class="item-editor"><div class="edit-grid">${schemas[k].filter(([name])=>{if(name==='bonusRange')return row.kind==='variable'&&row.frequency==='annual';if(name==='source')return k==='components'&&row.tax==='exempt';if(k==='contributions'&&row.mode==='amount'&&['base','min','max','fixed','rounding'].includes(name))return false;if(k==='components'&&name==='payMonth'&&row.frequency!=='annual')return false;if(k==='components'&&name==='to'&&row.frequency==='once')return false;if(k==='components'&&name==='trial'&&(row.frequency!=='monthly'||C.val(editable(),'trialMonths')===0))return false;return true;}).map(([name,t,type])=>`<label>${t}${type==='fee'?(row.mode==='rate'?'比例（%）':'月缴额'):''}${input(i+'_'+name,row[name],rowType(type,row))}</label>`).join('')}</div><button type="button" class="quiet small" data-remove-row="${i}">移除此项</button></div>`).join('')}<button type="button" id="addRow" class="quiet">＋ 添加一项</button>${k==='components'&&C.bundledValue(editable(),'bonusTerms')?'<label>已有收入补充说明'+input('legacyTerms',legacyTerms)+'</label>':''}${k==='contributions'?'<label>参保地与特殊约定'+input('feeTerms',feeTerms)+'</label>':''}`;}
+  function renderRows(){const k=editAction,legacyTerms=$('#editForm').elements.namedItem?.('legacyTerms')?.value??C.bundledValue(editable(),'bonusTerms'),feeTerms=$('#editForm').elements.namedItem?.('feeTerms')?.value??C.val(editable(),'contributionTerms');$('#editTitle').textContent=({components:'收入项目',contributions:'缴费项目',taxYears:'年度税务背景',custom:'自定义比较项'})[k];$('#editBody').innerHTML=`<p class="help">每笔收入只添加一次，奖金与额外薪月请先核对是否为同一笔。周期收入的开始月留空沿用入职月份，结束月留空表示持续发放。缴费可直接填月额，或选择基数与比例自动计算。</p>${k==='contributions'&&!editRows.length&&C.localFees(C.val(editable(),'city'),calcYear).length?'<button type="button" id="localFees">按工作城市预填缴费规则</button><p class="help">请逐项填写申报基数和公积金比例。2026 年仅覆盖 12 月，2027 年沿用上年末参数，深圳医保按新标准。请核实参保地及有效期。</p>':''}${editRows.map((row,i)=>`<div class="item-editor"><div class="edit-grid">${schemas[k].filter(([name])=>{if(name==='bonusRange')return row.kind==='variable'&&row.frequency==='annual';if(name==='source')return k==='components'&&row.tax==='exempt';if(k==='contributions'&&row.mode==='amount'&&['base','min','max','fixed','rounding'].includes(name))return false;if(k==='components'&&name==='payMonth'&&row.frequency!=='annual')return false;if(k==='components'&&name==='to'&&row.frequency==='once')return false;if(k==='components'&&name==='trial'&&(row.frequency!=='monthly'||C.val(editable(),'trialMonths')===0))return false;return true;}).map(([name,t,type])=>`<label>${t}${type==='fee'?(row.mode==='rate'?'比例（%）':'月缴额'):''}${input(i+'_'+name,name==='packageIncluded'?row[name]??true:row[name],rowType(type,row))}</label>`).join('')}</div><button type="button" class="quiet small" data-remove-row="${i}">移除此项</button></div>`).join('')}<button type="button" id="addRow" class="quiet">＋ 添加一项</button>${k==='components'&&C.bundledValue(editable(),'bonusTerms')?'<label>已有收入补充说明'+input('legacyTerms',legacyTerms)+'</label>':''}${k==='contributions'?'<label>参保地与特殊约定'+input('feeTerms',feeTerms)+'</label>':''}`;}
   function collectIncomeAmounts(){
     const form=$('#editForm');
     editRows.forEach((p,i)=>{const key=i+'_amount';if(form.elements.namedItem(key))p.amount=read(form,key,rowType('incomeMoney',p));});
@@ -205,6 +218,7 @@
     if(b.id==='export')download({schema:1,boardId:seed.boardId,exportedAt:new Date().toISOString(),records:state.records,conflicts,base},'offer-comparison-state.json');
     if(b.id==='print')window.print();if(b.id==='cancelEdit')$('#editor').close();
     if(b.id==='allIncome'){collectIncomeAmounts();editAction='components';renderRows();}
+    if(b.id==='localFees'&&editAction==='contributions'&&!editRows.length){editRows=C.localFees(C.val(editable(),'city'),calcYear);renderRows();}
     if(b.id==='addRow'){editRows=collectRows();editRows.push(editAction==='components'?C.component():editAction==='contributions'?C.contribution():editAction==='taxYears'?{year:calcYear,income:null,deduction:null,withheld:null,annualSpecial:null,bonusUsed:false,source:''}:{name:'',value:'',source:''});renderRows();}
     if(b.dataset.removeRow!==undefined){editRows=collectRows();editRows.splice(Number(b.dataset.removeRow),1);renderRows();}
     if(b.id==='startDraft'){draft=C.clone(current());render();}if(b.id==='discardDraft'){draft=null;render();}

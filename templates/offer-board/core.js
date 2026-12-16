@@ -125,7 +125,7 @@
     if(val(r,'firstEmployment')==null)missing.add('首次就业预扣条件');
     const background=val(r,'taxYears').find(x=>x.year===year);
     if(!background || ![background.income,background.deduction,background.withheld,background.annualSpecial].every(known))missing.add(year+' 年其他综合所得背景及全年专项附加扣除（无则明确填 0）');
-    const payments=val(r,'components'), fees=val(r,'contributions');
+    const payments=val(r,'components').filter(p=>p.packageIncluded!==false), fees=val(r,'contributions');
     let cumulative=0, deductions=0, withheld=0, separateCount=0, annualBonusTax=0;
     let hasEmployerUnknown=false, hasPolicyGap=false;
     for(let m=1;m<=12;m++) {
@@ -149,7 +149,8 @@
           missing.add(p.name+'首年折算需按确认金额拆成一次性项目');
         }
         amount=money(amount); gross+=amount; items.push(p.name+': '+amount);
-        if(p.tax==='unknown')missing.add(p.name+'计税处理');
+        if(/博(?:士)?后.*(?:补贴|补助)/.test(p.name)&&p.tax==='bonus')wage+=amount;
+        else if(p.tax==='unknown')missing.add(p.name+'计税处理');
         else if(p.tax==='bonus')bonus+=amount;
         else if(p.tax==='wage')wage+=amount;
         if(p.tax==='exempt'&&!p.source)missing.add(p.name+'免税依据');
@@ -214,7 +215,19 @@
     const blocked=results.some(x=>x.blocked);
     return {gross:rows.some(x=>x.gross===null)?null:money(rows.reduce((s,x)=>s+x.gross,0)),net:blocked?null:money(rows.reduce((s,x)=>s+x.net,0)),months:rows.length};
   }
-  const api={clone,equal,known,money,cell,val,groups,bundles,comparisonGroups,bundledValue,newRecord,component,contribution,validate,merge,tax,bonusTax,monthIndex,startMonth,monthString,calculate,windowSummary};
+  function localFees(city,year){
+    const sz=/^深圳/.test(city);
+    if(!sz&&!/^惠州/.test(city)||![2026,2027].includes(year))return [];
+    const med=sz?(year===2027?[7188,35940]:[6727,33633]):[4463,22315];
+    const rows=[['养老',8,16,[5521,27603]],[sz?'医保一档':'医保统账结合',2,sz?6:5.6,med],['失业',0.2,0.8,sz?[2700,48471]:[2040,28710]]];
+    if(!sz)rows.push(['长期护理',0.15,0.15,med]);
+    rows.push(['住房公积金',null,null,sz?[2520,48471]:[2040,34290]]);
+    return rows.map(([name,employee,employer,[min,max]],i)=>{
+      const housing=name==='住房公积金';
+      return {...contribution(),id:'fee-'+Date.now()+'-'+i,name,category:housing?'housing':'social',mode:'rate',employee,employer,min,max,deduct:name!=='长期护理',rounding:housing?'yuan':'cent',from:year+(year===2026?'-12':'-01'),to:year+'-12',source:(sz?'深圳':'惠州')+' · '+(sz&&year===2027&&i===1?'2027 医保':'2026-12 标准，后续年度仅供试算')};
+    });
+  }
+  const api={localFees,clone,equal,known,money,cell,val,groups,bundles,comparisonGroups,bundledValue,newRecord,component,contribution,validate,merge,tax,bonusTax,monthIndex,startMonth,monthString,calculate,windowSummary};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   root.OfferCore=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

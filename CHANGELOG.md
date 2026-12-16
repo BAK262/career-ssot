@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0 — 2026-12-16
+
+- Added responsive offer comparisons, independent cash categories and tax treatment, four Viridis segments, and optional Shenzhen and Huizhou contribution presets.
+
 ## 3.1.0 — 2026-12-15
 
 - Renamed resume-ssot to career-ssot. Existing browser storage keys remain compatible. Career evidence, opportunities, decisions and stage history share one workspace.

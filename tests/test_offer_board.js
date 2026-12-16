@@ -43,3 +43,16 @@ const covered=visibleKeys.flatMap(k=>C.bundles[k]||[k]);assert.equal(new Set(cov
 r=fixture();r.cells.start.value='2026-07-15';r.cells.firstMonthFactor.value=.5;C.validate({schema:1,boardId:'dates',records:[r]});x=C.calculate(r,2026);assert.equal(x.gross,55000);assert.equal(x.rows[6].gross,5000);
 assert.equal(C.startMonth('2024-02-29'),'2024-02');assert.equal(C.startMonth('2026-02-29'),null);assert.equal(C.startMonth('2026-04-31'),null);assert.equal(C.startMonth('2026-07'),'2026-07');
 r.cells.start.value='2026-02-29';assert.throws(()=>C.validate({schema:1,boardId:'dates',records:[r]}));
+
+const sz=C.localFees('深圳',2027),hz=C.localFees('惠州',2027);
+assert.deepEqual(sz.map(x=>x.max),[27603,35940,48471,48471]);
+assert.deepEqual(hz.map(x=>x.max),[27603,22315,28710,22315,34290]);
+assert.equal(hz[3].employee,0.15);
+assert.equal(C.localFees('深圳',2026)[1].max,33633);
+assert.equal(C.localFees('深圳',2028).length,0);
+const sample=fixture(),grant={...C.component(),id:'grant',name:'博士后生活补助',kind:'once',frequency:'annual',payMonth:12,amount:20000,tax:'bonus'};
+sample.cells.components.value.push(grant);
+const simulate=()=>C.calculate(sample,2027,'target','separate');
+const netGrant=simulate().net;
+grant.tax='wage';assert.equal(simulate().net,netGrant);
+grant.amount=null;grant.packageIncluded=false;assert.equal(simulate().gross,120000);

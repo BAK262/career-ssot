@@ -9,7 +9,7 @@ function app(data=seed){
   node('#offer-data').textContent=JSON.stringify(data);
   const document={querySelector:node,querySelectorAll:()=>[],addEventListener:(event,fn)=>events[event]=fn};
   const context={OfferCore:C,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{addEventListener(){},print(){}},navigator:{},prompt:()=> '测试版本',confirm:()=>true,alert:()=>{},console,Date,Set,Map};
-  vm.runInNewContext(source.replace(/  render\(\);\r?\n\}\)\(\);/,'  globalThis.testUnits={fmt,input,read,rowType,fieldType,esc,displayValue,collectRows};\n  render();\n})();'),context);
+  vm.runInNewContext(source.replace(/  render\(\);\r?\n\}\)\(\);/,'  globalThis.testUnits={cashParts,incomeGroup,fmt,input,read,rowType,fieldType,esc,displayValue,collectRows};\n  render();\n})();'),context);
   const click=b=>events.click({target:{closest:()=>({dataset:{},...b})}});
   return {node,click,events,units:context.testUnits};
 }
@@ -84,3 +84,16 @@ a.node('#editForm').elements.namedItem=name=>name==='0_amount'?{value:'3.55'}:na
 a.events.change({target:{name:'0_frequency',value:'monthly'}});
 assert.match(a.node('#editBody').innerHTML,/name="0_amount"[^>]*value="35.5"/);
 console.log('Offer units: monthly k, annual w, cent precision and frequency switches passed.');
+
+storage.clear();
+const split=C.clone(seed), example=split.records[0];
+split.boardId='split-test';
+example.cells.components.value.push(
+  {...C.component(),id:'performance',name:'年终奖',frequency:'annual',kind:'variable',payMonth:12,amount:10000,tax:'wage'},
+  {...C.component(),id:'allowance',name:'补贴',frequency:'annual',kind:'once',payMonth:12,amount:20000,tax:'wage'});
+const chart=app(split), annual=C.calculate(example,new Date().getFullYear()+1,'target','combined');
+const parts=chart.units.cashParts(example,annual,0);
+assert.ok(parts[1]>0&&parts[2]>0);
+assert.equal(C.money(parts[0]+parts[1]+parts[2]),annual.net);
+assert.match(chart.node('#content').innerHTML,/月薪到账.*年终奖到账.*补贴及其他现金到账.*双边公积金/);
+assert.equal(chart.units.incomeGroup({name:'博士后补贴',frequency:'annual',kind:'variable',tax:'bonus'}),'incomeOther');

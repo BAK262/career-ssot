@@ -1,6 +1,6 @@
 ---
 name: career-ssot
-version: "3.1.0"
+version: "3.2.0"
 description: >-
   Maintain lifelong career evidence, explore jobs, internal moves and
   founding opportunities, compare choices, and archive career stages.
