@@ -133,7 +133,9 @@ Using the career archive, propose positioning, rewrite 2–4 bullets, and a shor
 Flag uncertain numbers; do not invent them. If we make a tailored resume next, reuse these bullets.
 ```
 
-### G · Interview predict or grill
+### G · Role analysis and interview preparation
+
+Ask for a job description breakdown on its own, or connect the work to your experience and prioritize practice. Mock interviews can start with a new job task or a resume claim.
 
 ```text
 Workspace: D:\career\. Tailored resume: [path or role]. JD: [paste or skip].

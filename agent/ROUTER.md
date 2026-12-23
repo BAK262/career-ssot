@@ -85,7 +85,8 @@ flowchart LR
 | Offer 阶段新增消息 / 文件 / 复盘 / 员工反馈 | [workflows/offer-comparison.md](workflows/offer-comparison.md)：主动提取与比较维度相关的增量信息，当轮写回对比表 |
 | 无进度表 | 从 `templates/application-tracker.html` 复制到 `01 机会看板/投递进度.html`（含归档面板 / 停留提醒 / 备注气泡） |
 | 岗位定位 / 要点改写 / HR 开场（不要文件） | [workflows/resume.md](workflows/resume.md) Mode · pitch + [rules/resume.md](rules/resume.md) |
-| 面试预测 / 追问 / 掌握度 | [workflows/interview.md](workflows/interview.md) |
+| JD 拆解 / 单岗分析 | [岗位分析](rules/role.md) |
+| 面试准备 / 预测 / 追问 / 掌握度 | [workflows/interview.md](workflows/interview.md) |
 | 实战面试结束 / 复盘落盘 / 暴露台账 | [workflows/interview.md](workflows/interview.md) Mode · debrief；进度表挂链 → [workflows/offer.md](workflows/offer.md) |
 | 无暴露台账 | 从 `templates/interview-exposure-ledger.md` 复制到 `05 职业决策/跨岗位面试复盘.md` |
 | 用户焦虑 | [README.md](../README.md) FAQ；≤3 问/轮 |

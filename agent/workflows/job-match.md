@@ -160,7 +160,7 @@ If the user chooses a platform MCP/CLI fallback and `boss-agent` is configured, 
 
 **怎么审**
 
-- 要求/门槛段与职责段都要看；过筛看门槛与招聘画像
+- 按[岗位分析](../rules/role.md)轻量核对主责、门槛与招聘画像
 - 校招/实习/社招通道与履历是否说得通
 - 诚实判定；禁止为凑 `exact`/`strong` 或填满看板而美化
 - 地点与 `jd_url` 过硬过滤；进度表已有岗排除

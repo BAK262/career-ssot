@@ -61,7 +61,8 @@ license: MIT
 | 投递进度 / Offer         | [agent/workflows/offer.md](agent/workflows/offer.md)       |
 | Offer 对比 / 谈薪 / 薪酬拆解 / 五险一金 | [agent/workflows/offer-comparison.md](agent/workflows/offer-comparison.md) |
 | Offer 阶段新增消息 / 文件 / 复盘 / 员工反馈 | [agent/workflows/offer-comparison.md](agent/workflows/offer-comparison.md)（主动提取并更新对比表） |
-| 面试预测 / 追问 / 复盘 / 暴露台账 | [agent/workflows/interview.md](agent/workflows/interview.md) |
+| JD 拆解 / 单岗分析 | [agent/rules/role.md](agent/rules/role.md) |
+| 面试准备 / 预测 / 追问 / 复盘 / 暴露台账 | [agent/workflows/interview.md](agent/workflows/interview.md) |
 
 
 更新看板或关联求职资料时，执行 [当前信息复核](agent/ROUTER.md#当前信息复核)：以已确认信息替换旧说法，并联动本地资料与链接。
