@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.2 — 2026-12-24
+
+- Link each role's research brief from the offer board at offer entry or backfill and verify links after updates.
+
 ## 3.3.1 — 2026-12-24
 
 - Standardized offer research briefs with findings first, separate reporting lines and teammates, and attributable outcomes and feedback.
