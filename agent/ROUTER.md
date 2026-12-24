@@ -81,7 +81,7 @@ flowchart LR
 | 同步可投表 / 发来 job-match-state.json | [workflows/job-match.md](workflows/job-match.md)「Agent 同步可投表」 |
 | 更新投递 / Offer / 进度表 | [workflows/offer.md](workflows/offer.md) |
 | Offer 对比 / 谈薪 / 税前税后 / 社保公积金 / 招聘方方案 | [workflows/offer-comparison.md](workflows/offer-comparison.md) |
-| 岗位进入 Offer 阶段（含录用意向） | [workflows/offer-comparison.md](workflows/offer-comparison.md) 回查复盘、转写和沟通材料，补齐对比表，同时单独开展[公开信息调研](workflows/offer-comparison.md#公开信息调研) |
+| 岗位进入 Offer 阶段（含录用意向） / 新增或更新岗位公开调研 | 进入 Offer 阶段时回查复盘、转写和沟通材料，补齐对比表，单独开展[公开信息调研](workflows/offer-comparison.md#公开信息调研)。每次新增或修订调研时，同轮将[链接与各维度信息同步到 Offer 对比看板](workflows/offer-comparison.md#同步到-offer-对比看板) |
 | Offer 阶段新增消息 / 文件 / 复盘 / 员工反馈 | [workflows/offer-comparison.md](workflows/offer-comparison.md)：主动提取与比较维度相关的增量信息，当轮写回对比表 |
 | 无进度表 | 从 `templates/application-tracker.html` 复制到 `01 机会看板/投递进度.html`（含归档面板 / 停留提醒 / 备注气泡） |
 | 岗位定位 / 要点改写 / HR 开场（不要文件） | [workflows/resume.md](workflows/resume.md) Mode · pitch + [rules/resume.md](rules/resume.md) |
