@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.0 — 2026-12-24
+
+- Added role-specific public research at offer entry, kept separate from private conversations and offer terms.
+
 ## 3.2.0 — 2026-12-16
 
 - Added responsive offer comparisons, independent cash categories and tax treatment, four Viridis segments, and optional Shenzhen and Huizhou contribution presets.

@@ -1,16 +1,18 @@
 ---
 name: career-ssot
-version: "3.2.0"
+metadata:
+  version: "3.3.0"
+  disable-model-invocation: "false"
 description: >-
   Maintain lifelong career evidence, explore jobs, internal moves and
   founding opportunities, compare choices, and archive career stages.
   Support informal exploration without a job search. Manage tailored resumes,
   applications, recruiter communication, interview preparation
-  and debriefs, offer comparisons, and mainland China salary estimates.
+  and debriefs, offer-stage company and team research, offer comparisons,
+  and mainland China salary estimates.
   Use when the task concerns the user's employment or career decisions.
   Routine project management, generic writing and research reviews alone
   do not trigger this skill.
-disable-model-invocation: false
 license: MIT
 ---
 
@@ -59,6 +61,7 @@ license: MIT
 | 总结技能 / 求职偏好 / 优势赛道 | [agent/workflows/candidate-profile.md](agent/workflows/candidate-profile.md) |
 | 搜可投岗位 / 刷新岗位表     | [agent/workflows/candidate-profile.md](agent/workflows/candidate-profile.md) + [agent/workflows/job-match.md](agent/workflows/job-match.md)（多渠道实搜；local Chrome first） |
 | 投递进度 / Offer         | [agent/workflows/offer.md](agent/workflows/offer.md)       |
+| 进入 Offer 阶段（含录用意向） / 公司、业务与团队公开调研 | [agent/workflows/offer-comparison.md](agent/workflows/offer-comparison.md#公开信息调研) |
 | Offer 对比 / 谈薪 / 薪酬拆解 / 五险一金 | [agent/workflows/offer-comparison.md](agent/workflows/offer-comparison.md) |
 | Offer 阶段新增消息 / 文件 / 复盘 / 员工反馈 | [agent/workflows/offer-comparison.md](agent/workflows/offer-comparison.md)（主动提取并更新对比表） |
 | JD 拆解 / 单岗分析 | [agent/rules/role.md](agent/rules/role.md) |
