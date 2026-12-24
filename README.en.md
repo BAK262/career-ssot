@@ -6,7 +6,7 @@ Keep evidence and reusable resumes across jobs. Record a transfer, a founding in
 [![GitHub Stars](https://img.shields.io/github/stars/BAK262/career-ssot?style=flat&logo=github&label=stars&color=181717)](https://github.com/BAK262/career-ssot/stargazers)
 [![中文](https://img.shields.io/badge/lang-中文-0078d4?style=flat)](README.md)
 
-At the offer or hiring-intent stage, the assistant prepares an HTML research brief for each role and links it from the editable comparison board. Updates align team, growth, pay, working conditions and signing terms across roles. Personal estimates stay separate from employer quotes. Export browser edits for merging into the private workspace.
+At the offer or hiring-intent stage, the assistant prepares an HTML research brief for each role and links it from the editable comparison board. Updates align team, growth, pay, working conditions and signing terms across roles. Personal estimates stay separate from employer quotes. All three boards keep browser drafts. In desktop Chrome or Edge, enable autosave and grant access to the open HTML file. Check the save indicator or export pending edits for merging.
 
 **Build resumes in Cursor, Claude Code, or Codex without starting from scratch every time.** Chat through education, internships, and projects; the assistant first saves everything in a **career archive** (stored in your folder—you don’t need to open those files). For each company you apply to, paste the **job posting** (the role description and requirements from the hiring page), pick highlights from your real experience, and get a **one-page** resume exported as **HTML · PDF · plain text you can paste into application forms**.
 

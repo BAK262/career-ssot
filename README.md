@@ -1,4 +1,4 @@
-﻿# Career SSOT · 个人职业生涯管理系统
+# Career SSOT · 个人职业生涯管理系统
 
 个人资料和通用简历长期维护。工作中有了新成果，告诉 AI 自己做了什么、结果如何，就可以在下次求职时复用。日常任务和项目进度留在工作工具里。
 
@@ -11,6 +11,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/BAK262/career-ssot?style=flat&logo=github&label=stars&color=181717)](https://github.com/BAK262/career-ssot/stargazers)
 [![English](https://img.shields.io/badge/lang-English-555?style=flat)](README.en.md)
+
+三个看板都支持浏览器草稿。在桌面版 Chrome 或 Edge 中点击「开启自动保存」，选择当前 HTML 并授权，即可把修改写回原文件。以页面保存状态为准，未写回时可导出操作记录。
 
 岗位进入录用意向或 Offer 阶段时，助手会整理每个岗位的 HTML 公开调研，并把链接和关键事实放入 **Offer 对比看板**。每次更新按同一口径比较团队、成长、待遇、工作生活和签约条件。正式报价与个人试算分开，缺少依据的金额保留待确认。浏览器中的手动修改可导出后交给助手合并，个人材料留在工作区。
 

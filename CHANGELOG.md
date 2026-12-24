@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.6.0 — 2026-12-24
+
+- Align all three board templates with the working layouts, browser drafts and opt-in file saving. Add JD deduplication, linked research, annual salary comparisons, privacy controls and linked bonus and contribution inputs. Preserve monthly scenarios and custom HTML when updating data.
+
 ## 3.5.0 — 2026-12-24
 
 - Consolidated task routing and channel-specific application tracking. Aligned profile precedence, evidence updates, research briefs and offer comparisons with the current workflows.

@@ -2,21 +2,34 @@
 'use strict';
 const fs=require('node:fs'), path=require('node:path');
 const root=path.resolve(__dirname,'..'), C=require('../templates/offer-board/core.js');
-function read(file){const text=fs.readFileSync(file,'utf8');const match=text.match(/<script id="offer-data" type="application\/json">([\s\S]*?)<\/script>/);return C.validate(JSON.parse(match?match[1]:text));}
+const seedPattern=/<script id="offer-data" type="application\/json">([\s\S]*?)<\/script>/g;
+function boardData(html){
+  const seeds=Array.from(html.matchAll(seedPattern));
+  if(seeds.length!==1)throw Error('Expected exactly one offer-data block');
+  return C.validate(JSON.parse(seeds[0][1]));
+}
+function read(file){
+  const text=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');
+  return text.trimStart().startsWith('<')?boardData(text):C.validate(JSON.parse(text));
+}
 function render(data, existing=null){
   C.validate(data);
   if(data.conflicts?.length)throw Error('Resolve exported conflicts before writing the board.');
   let html=existing;
   if(html!==null){
-    const seed=html.match(/<script id="offer-data" type="application\/json">([\s\S]*?)<\/script>/);
-    if(!seed || JSON.parse(seed[1]).boardId!==data.boardId)throw Error('Missing or different target board');
+    if(boardData(html).boardId!==data.boardId)throw Error('Missing or different target board');
   }else{
     const dir=path.join(root,'templates/offer-board');
     html=fs.readFileSync(path.join(dir,'board.html'),'utf8');
-    for(const [marker,file] of [['STYLE','board.css'],['CORE','core.js'],['APP','app.js']])html=html.replace('/*'+marker+'*/',()=>fs.readFileSync(path.join(dir,file),'utf8'));
+    for(const [marker,file] of [['STYLE','board.css'],['CORE','core.js'],['APP','app.js']]){
+      const token='/*'+marker+'*/';
+      if(html.split(token).length!==2)throw Error('Missing or duplicate template marker: '+marker);
+      html=html.replace(token,()=>fs.readFileSync(path.join(dir,file),'utf8'));
+    }
+    boardData(html);
   }
   const payload=JSON.stringify({schema:1,boardId:data.boardId,records:data.records,updatedAt:data.updatedAt}).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-  return html.replace(/(<script id="offer-data" type="application\/json">)[\s\S]*?(<\/script>)/,()=>'<script id="offer-data" type="application/json">'+payload+'</script>');
+  return html.replace(seedPattern,()=>'<script id="offer-data" type="application/json">'+payload+'</script>');
 }
 if(require.main===module){
   try{

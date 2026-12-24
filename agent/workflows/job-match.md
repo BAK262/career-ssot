@@ -167,11 +167,13 @@
 
 看板 v3：顶栏按类别计数；类别下拉 + 删除；`fit`/`status` 仅排序。
 
-**浏览器状态（本机，不写 HTML）**
+**保存与恢复**
+
+分类和删除先记入按页面路径隔离的草稿。授权后与磁盘三方合并，写回 HTML 的 `JOBS` 并回读。冲突未解决时暂停写入。未授权或保存失败时可导出。
 
 - 键：`resume-ssot-job-match-state-v3` → `{ deleted: string[], categories: { [id]: category } }`
 - 旧键 v1/v2/dismissed 首次打开自动迁入
-- 「删除」= 本机永久隐藏；「导出操作记录」→ `job-match-state.json`
+- 「删除」从当前列表移除，成功写回后同步移除磁盘条目；「导出操作记录」→ `job-match-state.json`
 
 **Agent 同步可投表**（用户说「同步可投表」或发来 `job-match-state.json`）
 

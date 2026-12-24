@@ -5,15 +5,15 @@ const source=fs.readFileSync(require.resolve('../templates/offer-board/app.js'),
 const storage=new Map();
 function app(data=seed){
   const nodes=new Map(),events={};
-  function node(s){if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',checked:false,value:'',elements:{},showModal(){this.open=true;},close(){this.open=false;}});return nodes.get(s);}
+  function node(s){if(!nodes.has(s))nodes.set(s,{innerHTML:'',textContent:'',checked:false,value:'',elements:{},addEventListener(){},focus(){},querySelector:()=>null,querySelectorAll:()=>[],showModal(){this.open=true;},close(){this.open=false;}});return nodes.get(s);}
   node('#offer-data').textContent=JSON.stringify(data);
   const document={querySelector:node,querySelectorAll:()=>[],addEventListener:(event,fn)=>events[event]=fn};
-  const context={OfferCore:C,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{addEventListener(){},print(){}},navigator:{},prompt:()=> '测试版本',confirm:()=>true,alert:()=>{},console,Date,Set,Map};
-  vm.runInNewContext(source.replace(/  render\(\);\r?\n\}\)\(\);/,'  globalThis.testUnits={cashParts,incomeGroup,fmt,input,read,rowType,fieldType,esc,displayValue,collectRows};\n  render();\n})();'),context);
+  const context={OfferCore:C,document,location:{pathname:"/offer.html"},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{addEventListener(){},print(){}},navigator:{},prompt:()=> '测试版本',confirm:()=>true,alert:()=>{},console,Date,Set,Map};
+  vm.runInNewContext(source.replace(/  render\(\);\r?\n\}\)\(\);/,'  globalThis.testUnits={cashParts,incomeGroup,fmt,input,read,rowType,fieldType,esc,displayValue,collectRows,bonusYuan,monthlyFees};\n  render();\n})();'),context);
   const click=b=>events.click({target:{closest:()=>({dataset:{},...b})}});
   return {node,click,events,units:context.testUnits};
 }
-let a=app();assert.equal((a.node('#content').innerHTML.match(/data-key="city"/g)||[]).length,2);assert.equal(a.node('#content').innerHTML.includes('展开全部对比维度'),false);assert.match(a.node('#content').innerHTML,/虚构示例/);assert.match(a.node('#content').innerHTML,/对比项目/);assert.match(a.node('#content').innerHTML,/薪酬分析/);assert.equal((a.node('#content').innerHTML.match(/id="recordSelect"/g)||[]).length,1);
+let a=app();assert.equal((a.node('#content').innerHTML.match(/data-key="city"/g)||[]).length,2);assert.equal(a.node('#content').innerHTML.includes('展开全部对比维度'),false);assert.match(a.node('#content').innerHTML,/虚构示例/);assert.match(a.node('#content').innerHTML,/对比项目/);assert.match(a.node('#content').innerHTML,/年度薪酬对比/);assert.equal((a.node('#content').innerHTML.match(/id="recordSelect"/g)||[]).length,1);
 a.click({dataset:{tab:'compare'}});assert.match(a.node('#content').innerHTML,/对比项目/);
 a.click({dataset:{calc:'fictional-a'}});assert.match(a.node('#content').innerHTML,/本年预计到账/);
 a.click({id:'startDraft'});assert.match(a.node('#content').innerHTML,/正在试算/);
@@ -78,10 +78,10 @@ a.click({dataset:{edit:'taxYears'}});assert.match(a.node('#editBody').innerHTML,
 // A frequency change reads the amount in the previous unit before rerendering.
 a.click({dataset:{edit:'components'}});
 a.node('#editForm').elements.namedItem=name=>name==='0_amount'?{value:'35.5'}:name==='0_frequency'?{value:'annual'}:null;
-a.events.change({target:{name:'0_frequency',value:'annual'}});
+a.events.change({target:{form:{id:'editForm'},name:'0_frequency',value:'annual'}});
 assert.match(a.node('#editBody').innerHTML,/name="0_amount"[^>]*value="3.55"/);
 a.node('#editForm').elements.namedItem=name=>name==='0_amount'?{value:'3.55'}:name==='0_frequency'?{value:'monthly'}:null;
-a.events.change({target:{name:'0_frequency',value:'monthly'}});
+a.events.change({target:{form:{id:'editForm'},name:'0_frequency',value:'monthly'}});
 assert.match(a.node('#editBody').innerHTML,/name="0_amount"[^>]*value="35.5"/);
 console.log('Offer units: monthly k, annual w, cent precision and frequency switches passed.');
 
@@ -110,8 +110,29 @@ ranking.records=['Unknown','Cash','Housing','Equal'].map((name,i)=>{
   return r;
 });
 const ranked=app(ranking);
-const names=()=>Array.from(ranked.node('#content').innerHTML.matchAll(/class="offer-company">([^<]+)/g),m=>m[1]);
+const names=()=>Array.from(ranked.node('#content').innerHTML.matchAll(/class="salary-company"><h3>([^<]+)/g),m=>m[1]);
 assert.deepEqual(names(),['Housing','Equal','Cash','Unknown']);
 ranked.node('#chartMode').focus=()=>{};
 ranked.click({id:'chartMode'});
 assert.deepEqual(names(),['Housing','Equal','Cash','Unknown']);
+
+assert.doesNotMatch(ranked.node('#content').innerHTML,/id="advanced"|class="salary-breakdown"|class="cell-tooltip"/);
+assert.match(ranked.node('#content').innerHTML,/data-key="department">\*\*\*/);
+storage.clear();
+const links=C.clone(seed);
+links.records[0].cells.researchPath=C.cell('../reports/example.html');
+links.records[1].cells.researchPath=C.cell('javascript:bad.html');
+const view=app(links), markup=view.node('#content').innerHTML;
+assert.equal((markup.match(/查看调研 ↗/g)||[]).length,1);
+assert.match(markup,/href="\.\.\/reports\/example.html"/);
+assert.doesNotMatch(markup,/javascript:bad/);
+assert.equal(view.units.bonusYuan({mode:'months'},2.5,10000),25000);
+assert.equal(view.units.bonusYuan({mode:'months'},2.5,null),null);
+for(const city of ['深圳','惠州','北京','重庆']){
+  const r=C.clone(seed.records[0]);
+  r.cells.city=C.cell(city);
+  for(const key of ['socialPlan','housingPlan']){
+    const result=view.units.monthlyFees(r,key,{mode:'custom',custom:10000,employee:8,employer:8});
+    assert.ok(result.fees?.length,result.error||city);
+  }
+}

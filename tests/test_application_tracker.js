@@ -52,3 +52,30 @@ for (const file of files) {
   assert.equal(saved, undefined);
   console.log(`Passed: Offer retention, archive recovery, counts and syntax (${file})`);
 }
+
+for(const [file,key] of [['application-tracker','initialRecords'],['job-match-board','JOBS']]){
+  const html=fs.readFileSync(require.resolve('../templates/'+file+'.html'),'utf8');
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  new vm.Script(script);
+  assert.ok(script.includes('const '+key+' = [];'));
+  assert.ok(html.includes('id="connectFile"')&&html.includes('id="fileStatus"'));
+  const context={STORAGE_KEY:'test',arrayName:key,indexRows:rows=>new Map(rows.map(row=>[row.id,row])),location:{pathname:'/demo.html'},recency:r=>r.time,localStorage:{setItem(){}}};
+  if(key==='initialRecords'){
+    vm.runInNewContext(script.slice(script.indexOf('function collapseByJdUrl('),script.indexOf('function persist(')),context);
+    const same={jdUrl:'job',time:1}, newer={...same,time:2}, portal={jdUrl:'portal',portalUrl:'portal'};
+    assert.deepEqual(Array.from(context.collapseByJdUrl([same,newer,portal,portal])),[newer,portal,portal]);
+  }
+  vm.runInNewContext(script.slice(script.indexOf('async function readSource('),script.indexOf('async function flushFile(')),context);
+  const read=(text,name='demo.html')=>context.readSource({name,getFile:async()=>({text:async()=>text})});
+  (async()=>{
+    const marker='const '+key+' = ';
+    for(const rows of [[],[{id:'a',company:'Demo',name:'literal ]; " [ ]'}]]){
+      const text=marker+JSON.stringify(rows)+';\r\n';
+      const result=await read(text);
+      assert.equal(JSON.stringify(result.rows),JSON.stringify(rows));
+      assert.equal(text.slice(result.start,result.end),JSON.stringify(rows));
+      await assert.rejects(read(text,'other.html'));
+      await assert.rejects(read(text+text));
+    }
+  })().catch(error=>{console.error(error);process.exitCode=1;});
+}

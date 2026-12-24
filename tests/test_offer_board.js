@@ -56,3 +56,6 @@ const simulate=()=>C.calculate(sample,2027,'target','separate');
 const netGrant=simulate().net;
 grant.tax='wage';assert.equal(simulate().net,netGrant);
 grant.amount=null;grant.packageIncluded=false;assert.equal(simulate().gross,120000);
+
+assert.throws(()=>render(base,html+html),/exactly one/);
+for(const id of ['connectFile','fileStatus','salary-analysis','offer-details','comparison-table'])assert.ok(html.includes('id="'+id+'"'));

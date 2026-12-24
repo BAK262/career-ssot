@@ -28,10 +28,10 @@
     bonusTerms:['bonusTerms','bonusTiming','signonTerms','allowances']
   };
   const comparisonGroups = [
-    ['岗位与成长', [['position','岗位'],['department','团队与直属领导'],['level','序列与职级'],['duties','实际职责与考核'],['resources','研究资源与协作'],['growth','成长与晋升']]],
-    ['薪酬与福利', [['components','现金收入与发放条件'],['contributions','社保与公积金'],['equity','股权与兑现条件'],['benefits','休假与其他福利']]],
+    ['岗位与成长', [['position','岗位'],['department','团队与汇报关系'],['level','序列与职级'],['duties','实际职责与考核'],['resources','研究资源与协作'],['growth','成长与晋升'],['strengths','发展优势'],['concerns','主要风险与待确认项']]],
+    ['薪酬与福利', [['components','现金收入与发放条件'],['socialPlan','社保（月）'],['housingPlan','公积金（月）'],['equity','股权与兑现条件'],['benefits','休假与其他福利']]],
     ['工作与生活', [['city','工作城市'],['hours','工时与休息'],['living','通勤、出差与生活成本']]],
-    ['录用与签约', [['stage','方案阶段'],['deadline','回复期限'],['start','入职日期'],['contract','合同与试用安排'],['entryConditions','毕业及入职条件'],['agreements','违约、服务期与竞业']]],
+    ['录用与签约', [['stage','方案阶段'],['deadline','回复期限'],['start','预计入职'],['contract','合同与试用安排'],['entryConditions','毕业及入职条件'],['agreements','三方、违约与竞业']]],
     ['测算资料', [['calcSettings','工资与税务条件'],['taxYears','各年收入与扣除背景']]]
   ];
   function bundledValue(r,key) {
@@ -58,10 +58,22 @@
       for (const [k,c] of Object.entries(r.cells)) if (!c || !Object.hasOwn(c,'value')) throw Error('字段格式错误：'+k);
       for(const [, , fields] of groups)for(const [key,,type]of fields){const value=val(r,key);if(value==null||value==='')continue;if(type==='number'&&(!known(value)||value<0))throw Error('数字字段无效：'+key);if(type==='boolean'&&typeof value!=='boolean')throw Error('确认字段无效：'+key);if(type==='date'&&startMonth(value)===null)throw Error('入职日期无效');if(type==='month'&&monthIndex(value)===null)throw Error('月份无效：'+key);}
       for (const key of ['components','contributions','taxYears','custom']) if (!Array.isArray(val(r,key))) throw Error('明细格式错误：'+key);
+      const idsValid=list=>Array.isArray(list)&&list.every(id=>typeof id==='string')&&new Set(list).size===list.length;
+      for(const k of ['socialPlan','housingPlan']){
+        const plan=val(r,k);
+        if(plan&&(!['minimum','items','custom'].includes(plan.mode)||!idsValid(plan.ids)))throw Error('缴费基数设置无效');
+      }
       for (const p of val(r,'components')) {
+        if(p.bonus?.ids!==undefined&&!idsValid(p.bonus.ids))throw Error('奖金基数选项无效');
         for(const k of ['from','to'])if(p[k]&&monthIndex(p[k])===null)throw Error('收入期间格式无效');
         if(p.from&&p.to&&p.from>p.to)throw Error('收入开始月晚于结束月');
         if (p.amount !== null && (!known(p.amount) || p.amount < 0)) throw Error('收入金额必须为非负数字或留空');
+        if(p.bonus){
+          const {mode,target,min,max}=p.bonus;
+          if(!['money','months'].includes(mode)||[target,min,max].some(n=>n!==null&&(!known(n)||n<0)))throw Error('奖金金额或月数须为非负数');
+          if((min===null)!==(max===null))throw Error('请同时填写浮动下限和上限，或同时留空');
+          if(min!==null&&(min>max||target===null||target<min||target>max))throw Error('标准奖金必须在浮动范围内');
+        }
         if (!['monthly','annual','once'].includes(p.frequency) || !['fixed','variable','once','equity','reimbursement'].includes(p.kind) || !['wage','bonus','exempt','unknown'].includes(p.tax)) throw Error('收入项目类型无效');
         if (p.frequency === 'annual' && p.payMonth !== null && (!Number.isInteger(p.payMonth) || p.payMonth<1 || p.payMonth>12)) throw Error('发放月应为 1–12');
       }
@@ -127,17 +139,19 @@
     if(!background || ![background.income,background.deduction,background.withheld,background.annualSpecial].every(known))missing.add(year+' 年其他综合所得背景及全年专项附加扣除（无则明确填 0）');
     const payments=val(r,'components').filter(p=>p.packageIncluded!==false), fees=val(r,'contributions');
     let cumulative=0, deductions=0, withheld=0, separateCount=0, annualBonusTax=0;
-    let hasEmployerUnknown=false, hasPolicyGap=false;
+    let hasPolicyGap=false;
     for(let m=1;m<=12;m++) {
       const idx=year*12+m-1, ym=monthString(idx), active=start!==null&&idx>=start;
       let gross=0,wage=0,bonus=0,employee=0,employerSocial=0,housingPersonal=0,housingEmployer=0,deductible=0;
+      let housingEmployerUnknown=false;
+      const contributions=[];
       const items=[];
       for(const p of payments) {
         if(['equity','reimbursement'].includes(p.kind))continue;
         if(scenario==='fixed'&&p.kind!=='fixed')continue;
         if(!known(p.amount)) { missing.add(p.name+'金额'); continue; }
-        if(p.frequency==='annual' && !p.payMonth)missing.add(p.name+'发放月份');
-        if(p.frequency==='once' && monthIndex(p.from)===null)missing.add(p.name+'发放年月');
+        if(p.amount!==0 && p.frequency==='annual' && !p.payMonth)missing.add(p.name+'发放月份');
+        if(p.amount!==0 && p.frequency==='once' && monthIndex(p.from)===null)missing.add(p.name+'发放年月');
         const due=active && inPeriod(p,ym) && (p.frequency==='monthly'||p.frequency==='annual'&&p.payMonth===m||p.frequency==='once'&&p.from===ym);
         if(!due)continue;
         let amount=p.amount;
@@ -174,7 +188,8 @@
         if(!known(personal)){missing.add(p.name+'个人缴费');continue;}
         employee+=personal;
         if(p.deduct)deductible+=personal;
-        if(p.category==='housing') { housingPersonal+=personal; if(known(company))housingEmployer+=company; else hasEmployerUnknown=true; }
+        contributions.push({name:p.name,category:p.category,personal,company:company??null});
+        if(p.category==='housing') { housingPersonal+=personal; if(known(company))housingEmployer+=company; else housingEmployerUnknown=true; }
         else if(known(company))employerSocial+=company;
         if(!p.source)warnings.add(p.name+'缴费依据待补');
       }
@@ -195,7 +210,7 @@
       const taxable=Math.max(0,cumulative-deductions-allowance*5000);
       const currentTax=active?money(Math.max(0,tax(taxable)-withheld)):0;
       withheld+=currentTax;
-      rows.push({month:ym,gross:money(gross),employee:money(employee),deductible:money(deductible),tax:money(currentTax+separate),net:money(gross-employee-currentTax-separate),housingPersonal:money(housingPersonal),housingEmployer:hasEmployerUnknown?null:money(housingEmployer),employerSocial:money(employerSocial),items});
+      rows.push({month:ym,gross:money(gross),employee:money(employee),deductible:money(deductible),tax:money(currentTax+separate),net:money(gross-employee-currentTax-separate),housingPersonal:money(housingPersonal),housingEmployer:housingEmployerUnknown?null:money(housingEmployer),employerSocial:money(employerSocial),contributions,items});
     }
     const sum=k=>rows.some(x=>x[k]===null)?null:money(rows.reduce((s,x)=>s+x[k],0));
     const annualDeduction=(background?.annualSpecial??NaN)+inputs.otherDeduction*rows.filter(x=>start!==null&&monthIndex(x.month)>=start).length;
@@ -207,8 +222,8 @@
     if(val(r,'policyNote'))warnings.add(val(r,'policyNote'));
     const blocked=missing.size>0;
     if(start===null||!payments.length&&val(r,'inventoryComplete')!==true)rows.forEach(x=>{x.gross=null;});
-    if(val(r,'contributionsComplete')!==true&&!fees.length)rows.forEach(x=>{x.employee=null;x.housingPersonal=null;x.housingEmployer=null;});
-    return {year,scenario,bonusMode,rows,missing:[...missing],warnings:[...warnings],blocked,hypothetical:hasPolicyGap,gross:sum('gross'),employee:sum('employee'),withheld:blocked?null:sum('tax'),net:blocked?null:sum('net'),finalTax:blocked?null:finalTax,adjustment:blocked?null:adjustment,finalNet:blocked?null:money(sum('net')+adjustment),housingPersonal:sum('housingPersonal'),housingEmployer:hasEmployerUnknown?null:sum('housingEmployer')};
+    if(val(r,'contributionsComplete')!==true || [...missing].some(x=>/缴费|基数|比例/.test(x)))rows.forEach(x=>{x.employee=null;x.housingPersonal=null;x.housingEmployer=null;});
+    return {year,scenario,bonusMode,rows,missing:[...missing],warnings:[...warnings],blocked,hypothetical:hasPolicyGap,gross:sum('gross'),employee:sum('employee'),withheld:blocked?null:sum('tax'),net:blocked?null:sum('net'),finalTax:blocked?null:finalTax,adjustment:blocked?null:adjustment,finalNet:blocked?null:money(sum('net')+adjustment),housingPersonal:sum('housingPersonal'),housingEmployer:sum('housingEmployer')};
   }
   function windowSummary(results, from, to) {
     const rows=results.flatMap(x=>x.rows).filter(x=>x.month>=from&&x.month<=to);

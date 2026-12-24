@@ -207,7 +207,7 @@
     <header class="hero">
       <p class="eyebrow">APPLICATION TRACKER</p>
       <h1>投递进度表</h1>
-      <p>记录投递、面试与反馈；同进度满 7 个工作日提醒；Offer 阶段持续保留，其他记录已结束或满 10 个工作日自动归档。与可投岗位表联动（简历定稿后由助手写入）。</p>
+      <p>记录投递、面试与反馈；同进度满 7 个工作日提醒；Offer 阶段持续保留，其他记录已结束或满 10 个工作日自动归档。</p>
     </header>
 
     <section class="stats" aria-label="投递统计">
@@ -219,8 +219,8 @@
 
     <div class="callouts">
       <div class="callout info">
-        <strong>用法</strong>
-        可在浏览器里新增、编辑、删除投递记录；变更记在本机，刷新仍保留。要写入磁盘上的 HTML 时，点「导出操作记录」把 JSON 发助手，或直接说「同步投递进度表」并说明改了什么。
+        <button type="button" class="button" id="connectFile">开启自动保存</button> <span id="fileStatus" role="status">请选择当前打开的 HTML 文件</span><br>
+        授权后，新增、编辑和删除记录会自动写入原文件。未授权时保存浏览器草稿。
       </div>
       <div class="callout warn" id="staleCallout">
         <strong>停留提醒（≥7 工作日）</strong>
@@ -368,30 +368,7 @@
       const referralContactInput = $('#referralContactInput');
       const nextInput = $('#nextInput');
       const noteInput = $('#noteInput');
-      const initialRecords = [
-        {
-          "id": "demo-acme-frontend-20260101",
-          "date": "2026-01-01",
-          "time": "10:00",
-          "company": "示例科技",
-          "department": "终端软件部",
-          "position": "前端开发工程师",
-          "portalUrl": "https://example.com/portal",
-          "jdUrl": "https://example.com/jobs/frontend",
-          "jdText": "负责 Web 前端开发与组件库维护，协同设计与后端交付。",
-          "status": "已投递",
-          "referral": "无内推",
-          "referralCode": "",
-          "referralContact": "",
-          "next": "等待评估反馈",
-          "note": "模板示例记录，可删。",
-          "updatedAt": "2026-01-01T10:00:00+08:00",
-          "statusSince": "2026-01-01T10:00:00+08:00",
-          "archived": false,
-          "archivedAt": "",
-          "archiveReason": ""
-        }
-      ];
+      const initialRecords = [];
       // Agent 移回可投表/删岗：id 或「公司\\0岗位」键写这里；加载时剔除并回写 localStorage。
       const removedRecordIds = [];
       const removedRecordKeys = [];
@@ -433,8 +410,9 @@
             }
           }
           list = applySeedRemovals(list);
+          list = collapseByJdUrl(list);
           return applyAutoArchive(list);
-        } catch { return applyAutoArchive(applySeedRemovals(initialRecords.map((item) => normalizeRecord(item)))); }
+        } catch { return applyAutoArchive(collapseByJdUrl(applySeedRemovals(initialRecords.map((item) => normalizeRecord(item))))); }
       }
       function applySeedRemovals(list) {
         if (!removedRecordIds.length && !removedRecordKeys.length) return list;
@@ -448,7 +426,27 @@
         if (next.length !== list.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         return next;
       }
-      function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+      function collapseByJdUrl(list) {
+        const out = [];
+        const seen = new Map();
+        for (const item of list) {
+          const url = String(item.jdUrl || '').trim();
+          if (!url || url === String(item.portalUrl || '').trim()) {
+            out.push(item);
+            continue;
+          }
+          if (seen.has(url)) {
+            const idx = seen.get(url);
+            if (recency(item) >= recency(out[idx])) out[idx] = item;
+            continue;
+          }
+          seen.set(url, out.length);
+          out.push(item);
+        }
+        if (out.length !== list.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
+        return out;
+      }
+      function persist() { changed(); }
       function splitCompanyDepartment(company, department) {
         const dept = String(department || '').trim();
         let name = String(company || '').trim();
@@ -544,7 +542,7 @@
           }
           return item;
         });
-        if (changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        if (changed && !localStorage.getItem("career-file-active:"+location.pathname)) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         return next;
       }
       function dwellBadge(days) {
@@ -898,6 +896,207 @@
         if (event.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
         if (event.key.toLowerCase() === 'n' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) openModal();
       });
+
+    const arrayName='initialRecords', sourceRows=initialRecords, cacheKey=STORAGE_KEY, emptyCache='[]';
+    let shown=indexRowsForDisplay(sourceRows);
+    function indexRowsForDisplay(rows){
+      const lookup=new Map(rows.map(row=>[row.id,normalizeRecord(row)]));
+      for(const r of records){
+        const old=lookup.get(r.id);
+        if(old&&old.updatedAt===r.updatedAt)lookup.set(r.id,{...r});
+      }
+      return lookup;
+    }
+    function currentRows(){
+      const raw=indexRows(baseline);
+      return records.map(r=>{
+        const before=shown.get(r.id);
+        if(!before)return {...r};
+        const row={...raw.get(r.id)};
+        for(const k of Object.keys(r))if(!same(before[k],r[k]))row[k]=r[k];
+        return row;
+      });
+    }
+    function displayRows(rows){
+      records=applyAutoArchive(collapseByJdUrl(rows.map(normalizeRecord)));
+      render();
+      shown=indexRowsForDisplay(baseline);
+      for(const row of baseline)if(!same(row,rows.find(r=>r.id===row.id)))shown.set(row.id,normalizeRecord(row));
+    }
+
+    // Keep the page self-contained. Only replace its embedded JSON array.
+    const fileButton=document.getElementById('connectFile');
+    const fileMessage=document.getElementById('fileStatus');
+    const pathKey=location.pathname+':'+arrayName;
+    const draftKey='career-draft:'+pathKey;
+    const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    const indexRows=rows=>new Map(rows.map(row=>[row.id,row]));
+    let baseline=structuredClone(sourceRows), handle=null, remembered=null, db=null;
+    let saving=false, pending=false, revision=0, cacheError=false;
+    let legacyChanges=!same(currentRows(),baseline);
+    function status(message){
+      fileMessage.textContent=message+(cacheError?' 浏览器草稿保存失败，请导出备份。':'');
+      fileButton.disabled=saving;
+      fileButton.textContent=handle?'关闭自动保存':remembered?'重新授权保存':'开启自动保存';
+    }
+    function remember(file){
+      if(!db)return;
+      try{
+        const store=db.transaction('files','readwrite').objectStore('files');
+        if(file)store.put(file,pathKey);else store.delete(pathKey);
+      }catch{db=null;}
+    }
+    function saveDraft(){
+      try{
+        localStorage.setItem(draftKey,JSON.stringify({baseline,rows:currentRows()}));
+        cacheError=false;
+      }catch{cacheError=true;}
+    }
+    function changed(){
+      revision++;
+      saveDraft();
+      if(handle)flushFile();
+      else status(cacheError?'暂未写入文件':'修改已存入浏览器，尚未写入文件');
+    }
+    function choose(row,key,local,remote){
+      const label=row.company+' · '+(row.role||row.position||'')+' / '+key;
+      const show=value=>value===undefined?'删除':JSON.stringify(value).slice(0,550);
+      const reply=prompt(label+'\n本机：'+show(local)+'\n文件：'+show(remote)+'\n输入 1 保留本机值，输入 2 保留文件值。取消将暂停写入。');
+      if(reply==='1')return local;
+      if(reply==='2')return remote;
+      throw Error('冲突未解决，请重新连接后核对');
+    }
+    function combine(original,local,disk){
+      const base=indexRows(original), mine=indexRows(local), out=indexRows(structuredClone(disk));
+      for(const id of new Set([...base.keys(),...mine.keys()])){
+        const before=base.get(id), edit=mine.get(id), other=out.get(id);
+        if(same(before,edit)||same(edit,other))continue;
+        if(!before||!edit||!other){
+          const value=same(before,other)?edit:choose(before||edit,'整条记录',edit,other);
+          if(value)out.set(id,value);else out.delete(id);
+          continue;
+        }
+        let changedRow=false;
+        for(const k of new Set([...Object.keys(before),...Object.keys(edit)])){
+          if(k==='updatedAt'||same(edit[k],before[k])||same(edit[k],other[k]))continue;
+          const value=same(before[k],other[k])?edit[k]:choose(edit,k,edit[k],other[k]);
+          if(!same(value,other[k])){
+            if(value===undefined)delete other[k];else other[k]=value;
+            changedRow=true;
+          }
+        }
+        if(changedRow)other.updatedAt=new Date().toISOString();
+      }
+      return [...out.values()];
+    }
+    async function readSource(file){
+      if(file.name!==decodeURIComponent(location.pathname.split('/').pop()))throw Error('请选择当前打开的原文件');
+      const html=await (await file.getFile()).text();
+      const marker='const '+arrayName+' = ';
+      const pos=html.indexOf(marker);
+      if(pos<0||html.indexOf(marker,pos+1)>=0)throw Error('不是当前表格');
+      const start=pos+marker.length;
+      // Accept one-line, indented and empty JSON arrays, including strings containing ];.
+      let end=start, depth=0, quoted=false;
+      for(;end<html.length;end++){
+        const ch=html[end];
+        if(quoted && ch==='\\'){end++;continue;}
+        if(ch==='"')quoted=!quoted;
+        if(quoted)continue;
+        if(ch==='[')depth++;
+        if(ch===']' && --depth===0){end++;break;}
+      }
+      if(!/^\s*;/.test(html.slice(end)))throw Error('未识别到完整数据');
+      const rows=JSON.parse(html.slice(start,end));
+      if(!Array.isArray(rows)||rows.some(r=>!r.id||!r.company)||indexRows(rows).size!==rows.length)throw Error('记录不完整或编号重复');
+      return {html,rows,start,end};
+    }
+    async function flushFile(){
+      if(!handle)return;
+      if(saving){pending=true;return;}
+      saving=true;status('保存中…');
+      let writer;
+      try{
+        const disk=await readSource(handle);
+        if(legacyChanges){
+          if(!confirm("检测到浏览器中已有的修改。将这些修改一并写入所选文件？取消可先导出核对。"))throw Error("已暂停写入");
+          legacyChanges=false;
+        }
+        const version=revision;
+        const next=combine(baseline,currentRows(),disk.rows);
+        if(!same(next,disk.rows)){
+          const eol=disk.html.includes('\r\n')?'\r\n':'\n';
+          const json=(next.length?JSON.stringify(next,null,2):'[\n]').replace(/</g,'\\u003c').replace(/\n/g,eol);
+          const output=disk.html.slice(0,disk.start)+json+disk.html.slice(disk.end);
+          writer=await handle.createWritable({mode:'exclusive'});
+          await writer.write(output);
+          if(version!==revision){await writer.abort();return;}
+          if(await (await handle.getFile()).text()!==disk.html)throw Error('写入期间文件变化，请重新连接核对');
+          if(version!==revision){await writer.abort();return;}
+          await writer.close();writer=null;
+          if(await (await handle.getFile()).text()!==output)throw Error('回读校验失败，请核对文件');
+        }
+        if(version===revision){
+          baseline=next;
+          displayRows(next);
+          try{
+            localStorage.setItem(cacheKey,emptyCache);
+            localStorage.setItem("career-file-active:"+location.pathname,"1");
+            localStorage.removeItem(draftKey);
+            cacheError=false;
+          }catch{cacheError=true;}
+          status('已保存到 '+handle.name);
+        }
+      }catch(err){
+        if(writer)await writer.abort().catch(()=>{});
+        handle=remembered=null;remember(null);
+        status('保存失败，'+err.message+'。可重新连接或导出记录。');
+      }finally{
+        saving=false;fileButton.disabled=false;
+        if(pending){pending=false;flushFile();}
+      }
+    }
+    fileButton.onclick=async()=>{
+      if(handle){handle=remembered=null;remember(null);status('已关闭自动保存，修改仅存于浏览器');return;}
+      fileButton.disabled=true;
+      try{
+        const file=remembered||(await window.showOpenFilePicker({types:[{description:'HTML',accept:{'text/html':['.html']}}]}))[0];
+        if(await file.requestPermission({mode:'readwrite'})!=='granted')throw Error('未获得读写权限');
+        await readSource(file);
+        handle=remembered=file;remember(file);await flushFile();
+      }catch(err){
+        handle=remembered=null;remember(null);
+        status(err.name==='AbortError'?'已取消，修改仅存于浏览器':'连接失败，'+err.message);
+      }finally{fileButton.disabled=false;}
+    };
+    window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=true;}});
+    try{
+      const saved=JSON.parse(localStorage.getItem(draftKey)||'null');
+      if(saved){
+        legacyChanges=false;
+        baseline=saved.baseline;
+        displayRows(saved.rows);
+        status('已恢复浏览器草稿，连接后将核对原文件');
+      }
+    }catch{status('草稿读取失败，请先导出核对');}
+    if(!window.showOpenFilePicker){
+      fileButton.hidden=true;status('仅保存浏览器草稿。请使用桌面版 Chrome 或 Edge 开启自动保存。');
+    }else try{
+      const request=indexedDB.open('offer-file-handles',1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('files');
+      request.onsuccess=()=>{
+        db=request.result;
+        const saved=db.transaction('files').objectStore('files').get(pathKey);
+        saved.onsuccess=async()=>{
+          if(!saved.result||handle||fileButton.disabled)return;
+          remembered=saved.result;status('请授权继续保存到 '+remembered.name);
+          if(await remembered.queryPermission({mode:'readwrite'})==='granted'&&remembered===saved.result&&!fileButton.disabled){
+            handle=remembered;flushFile();
+          }
+        };
+      };
+    }catch{status('请在本次打开后选择原文件');}
+
     })();
   </script>
 </body>

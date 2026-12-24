@@ -43,10 +43,12 @@
     .callouts { display: grid; gap: 10px; margin-bottom: 18px; }
     .callout { padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
     .callout strong { display: block; margin-bottom: 4px; }
+    .callout.warning { background: #fff8e8; border-color: #f0deaa; }
     .callout.info { background: #eef5ff; border-color: #c9dbf4; }
     .panel { background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 19px 22px; border-bottom: 1px solid var(--line); }
     .panel-title { margin: 0; font-size: 18px; }
+
     .panel-hint { color: var(--muted); font-size: 12px; }
     .filters { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 22px; background: #fbfcfe; border-bottom: 1px solid var(--line); }
     .field { position: relative; min-width: 150px; flex: 1 1 160px; }
@@ -68,7 +70,16 @@
     tbody tr.open { background: #f7fbff; }
     .company { min-width: 120px; color: #172b4d; font-weight: 800; }
     .why { min-width: 220px; max-width: 420px; color: #4d5a6d; }
+    .status {
+      display: inline-flex; align-items: center; min-height: 27px; padding: 2px 10px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .fit-exact { color: #16734d; background: #ddf8eb; }
+    .fit-strong { color: #285c9f; background: #eaf2ff; }
+    .fit-stretch { color: #6c49a8; background: #f1eaff; }
+    .prio { color: #885b08; margin-left: 6px; }
     .footer { padding: 14px 4px 0; color: #8a95a6; font-size: 12px; }
+
     .row-actions { display: flex; flex-wrap: wrap; gap: 6px; white-space: nowrap; }
     .icon-button {
       padding: 6px 8px; border: 1px solid #d8e0eb; border-radius: 7px;
@@ -87,6 +98,7 @@
     tbody tr.cat-archived { background: #f5f5f5; }
     .prio-inline { color: #885b08; margin-left: 6px; font-size: 12px; font-weight: 700; }
     .board-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .board-toolbar .hint { color: var(--muted); font-size: 12px; }
     .button {
       display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px;
       border: 1px solid #d9e1ee; border-radius: 9px; background: #fff; color: var(--blue);
@@ -103,7 +115,7 @@
     <header class="hero">
       <p class="eyebrow">JOB BOARD</p>
       <h1>可投岗位表</h1>
-      <p>按 config 硬过滤 · 须有可打开的 JD 详情链（官网或第三方均可）。第三方岗：先平台沟通 → 已打招呼标待投递 → 发简历后进投递进度表。</p>
+      <p>按本轮筛选条件核对 · 须有可打开的 JD 详情链（官网或第三方均可）。第三方岗：先平台沟通 → 已打招呼标待投递 → 发简历后进投递进度表。</p>
     </header>
 
     <div class="stats">
@@ -131,8 +143,8 @@
 
     <div class="callouts">
       <div class="callout info">
-        <strong>用法</strong>
-        可在浏览器里改类别、删除；变更记在本机，刷新仍保留。要写入磁盘上的 HTML 时，点「导出操作记录」把 JSON 发助手，或直接说「同步可投表」。
+        <button type="button" class="button" id="connectFile">开启自动保存</button> <span id="fileStatus" role="status">请选择当前打开的 HTML 文件</span><br>
+        授权后，调整分类和删除岗位会自动写入原文件。未授权时保存浏览器草稿。
       </div>
     </div>
 
@@ -161,9 +173,9 @@
         <div class="field"><select id="sortSelect" aria-label="排序方式">
           <option value="priority-fit">综合：优先 + 公司</option>
           <option value="priority">优先：优先→可投</option>
+          <option value="company">公司：A-Z</option>
           <option value="date-desc">时间：新到旧</option>
           <option value="date-asc">时间：旧到新</option>
-          <option value="company">公司：A-Z</option>
         </select></div>
       </div>
       <div class="table-wrap">
@@ -225,6 +237,8 @@
       }
       return JOB_ORDER.get(job.id) ?? 0;
     }
+
+
 
     function defaultCategory(job) {
       if (job.category && CATEGORIES.some((item) => item.value === job.category)) return job.category;
@@ -327,7 +341,7 @@
       const job = JOBS.find((item) => item.id === id);
       if (job && category === defaultCategory(job)) delete state.categories[id];
       else state.categories[id] = category;
-      saveState(state);
+      changed();
       render();
     }
     function countByCategory(category) {
@@ -341,7 +355,7 @@
     function deleteJob(id) {
       state.deleted.add(id);
       delete state.categories[id];
-      saveState(state);
+      changed();
       render();
     }
 
@@ -497,7 +511,7 @@
       const id = deleteBtn.dataset.delete;
       const job = JOBS.find((item) => item.id === id);
       const label = job ? `${job.company} · ${job.role}` : "该岗位";
-      if (confirm(`永久删除「${label}」？删除后不再显示；助手刷新岗位表时会从 HTML 同步移除。`)) {
+      if (confirm(`永久删除「${label}」？开启自动保存后将从原文件移除。`)) {
         deleteJob(id);
       }
     });
@@ -521,6 +535,190 @@
       });
     }
     render();
+
+    const arrayName='JOBS', sourceRows=JOBS, cacheKey=STATE_KEY, emptyCache='{"deleted":[],"categories":{}}';
+    function currentRows(){
+      return aliveJobs().map(job=>getCategory(job)===defaultCategory(job)?{...job}:{...job,category:getCategory(job)});
+    }
+    function displayRows(rows){
+      JOBS.splice(0,JOBS.length,...rows);
+      const kept=new Set(rows.map(row=>row.id));
+      state={deleted:new Set(baseline.filter(row=>!kept.has(row.id)).map(row=>row.id)),categories:{}};
+      render();
+    }
+
+    // Keep the page self-contained. Only replace its embedded JSON array.
+    const fileButton=document.getElementById('connectFile');
+    const fileMessage=document.getElementById('fileStatus');
+    const pathKey=location.pathname+':'+arrayName;
+    const draftKey='career-draft:'+pathKey;
+    const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    const indexRows=rows=>new Map(rows.map(row=>[row.id,row]));
+    let baseline=structuredClone(sourceRows), handle=null, remembered=null, db=null;
+    let saving=false, pending=false, revision=0, cacheError=false;
+    let legacyChanges=!same(currentRows(),baseline);
+    function status(message){
+      fileMessage.textContent=message+(cacheError?' 浏览器草稿保存失败，请导出备份。':'');
+      fileButton.disabled=saving;
+      fileButton.textContent=handle?'关闭自动保存':remembered?'重新授权保存':'开启自动保存';
+    }
+    function remember(file){
+      if(!db)return;
+      try{
+        const store=db.transaction('files','readwrite').objectStore('files');
+        if(file)store.put(file,pathKey);else store.delete(pathKey);
+      }catch{db=null;}
+    }
+    function saveDraft(){
+      try{
+        localStorage.setItem(draftKey,JSON.stringify({baseline,rows:currentRows()}));
+        cacheError=false;
+      }catch{cacheError=true;}
+    }
+    function changed(){
+      revision++;
+      saveDraft();
+      if(handle)flushFile();
+      else status(cacheError?'暂未写入文件':'修改已存入浏览器，尚未写入文件');
+    }
+    function choose(row,key,local,remote){
+      const label=row.company+' · '+(row.role||row.position||'')+' / '+key;
+      const show=value=>value===undefined?'删除':JSON.stringify(value).slice(0,550);
+      const reply=prompt(label+'\n本机：'+show(local)+'\n文件：'+show(remote)+'\n输入 1 保留本机值，输入 2 保留文件值。取消将暂停写入。');
+      if(reply==='1')return local;
+      if(reply==='2')return remote;
+      throw Error('冲突未解决，请重新连接后核对');
+    }
+    function combine(original,local,disk){
+      const base=indexRows(original), mine=indexRows(local), out=indexRows(structuredClone(disk));
+      for(const id of new Set([...base.keys(),...mine.keys()])){
+        const before=base.get(id), edit=mine.get(id), other=out.get(id);
+        if(same(before,edit)||same(edit,other))continue;
+        if(!before||!edit||!other){
+          const value=same(before,other)?edit:choose(before||edit,'整条记录',edit,other);
+          if(value)out.set(id,value);else out.delete(id);
+          continue;
+        }
+        let changedRow=false;
+        for(const k of new Set([...Object.keys(before),...Object.keys(edit)])){
+          if(k==='updatedAt'||same(edit[k],before[k])||same(edit[k],other[k]))continue;
+          const value=same(before[k],other[k])?edit[k]:choose(edit,k,edit[k],other[k]);
+          if(!same(value,other[k])){
+            if(value===undefined)delete other[k];else other[k]=value;
+            changedRow=true;
+          }
+        }
+        if(changedRow)other.updatedAt=new Date().toISOString();
+      }
+      return [...out.values()];
+    }
+    async function readSource(file){
+      if(file.name!==decodeURIComponent(location.pathname.split('/').pop()))throw Error('请选择当前打开的原文件');
+      const html=await (await file.getFile()).text();
+      const marker='const '+arrayName+' = ';
+      const pos=html.indexOf(marker);
+      if(pos<0||html.indexOf(marker,pos+1)>=0)throw Error('不是当前表格');
+      const start=pos+marker.length;
+      // Accept one-line, indented and empty JSON arrays, including strings containing ];.
+      let end=start, depth=0, quoted=false;
+      for(;end<html.length;end++){
+        const ch=html[end];
+        if(quoted && ch==='\\'){end++;continue;}
+        if(ch==='"')quoted=!quoted;
+        if(quoted)continue;
+        if(ch==='[')depth++;
+        if(ch===']' && --depth===0){end++;break;}
+      }
+      if(!/^\s*;/.test(html.slice(end)))throw Error('未识别到完整数据');
+      const rows=JSON.parse(html.slice(start,end));
+      if(!Array.isArray(rows)||rows.some(r=>!r.id||!r.company)||indexRows(rows).size!==rows.length)throw Error('记录不完整或编号重复');
+      return {html,rows,start,end};
+    }
+    async function flushFile(){
+      if(!handle)return;
+      if(saving){pending=true;return;}
+      saving=true;status('保存中…');
+      let writer;
+      try{
+        const disk=await readSource(handle);
+        if(legacyChanges){
+          if(!confirm("检测到浏览器中已有的修改。将这些修改一并写入所选文件？取消可先导出核对。"))throw Error("已暂停写入");
+          legacyChanges=false;
+        }
+        const version=revision;
+        const next=combine(baseline,currentRows(),disk.rows);
+        if(!same(next,disk.rows)){
+          const eol=disk.html.includes('\r\n')?'\r\n':'\n';
+          const json=(next.length?JSON.stringify(next,null,2):'[\n]').replace(/</g,'\\u003c').replace(/\n/g,eol);
+          const output=disk.html.slice(0,disk.start)+json+disk.html.slice(disk.end);
+          writer=await handle.createWritable({mode:'exclusive'});
+          await writer.write(output);
+          if(version!==revision){await writer.abort();return;}
+          if(await (await handle.getFile()).text()!==disk.html)throw Error('写入期间文件变化，请重新连接核对');
+          if(version!==revision){await writer.abort();return;}
+          await writer.close();writer=null;
+          if(await (await handle.getFile()).text()!==output)throw Error('回读校验失败，请核对文件');
+        }
+        if(version===revision){
+          baseline=next;
+          displayRows(next);
+          try{
+            localStorage.setItem(cacheKey,emptyCache);
+            localStorage.removeItem(draftKey);
+            cacheError=false;
+          }catch{cacheError=true;}
+          status('已保存到 '+handle.name);
+        }
+      }catch(err){
+        if(writer)await writer.abort().catch(()=>{});
+        handle=remembered=null;remember(null);
+        status('保存失败，'+err.message+'。可重新连接或导出记录。');
+      }finally{
+        saving=false;fileButton.disabled=false;
+        if(pending){pending=false;flushFile();}
+      }
+    }
+    fileButton.onclick=async()=>{
+      if(handle){handle=remembered=null;remember(null);status('已关闭自动保存，修改仅存于浏览器');return;}
+      fileButton.disabled=true;
+      try{
+        const file=remembered||(await window.showOpenFilePicker({types:[{description:'HTML',accept:{'text/html':['.html']}}]}))[0];
+        if(await file.requestPermission({mode:'readwrite'})!=='granted')throw Error('未获得读写权限');
+        await readSource(file);
+        handle=remembered=file;remember(file);await flushFile();
+      }catch(err){
+        handle=remembered=null;remember(null);
+        status(err.name==='AbortError'?'已取消，修改仅存于浏览器':'连接失败，'+err.message);
+      }finally{fileButton.disabled=false;}
+    };
+    window.addEventListener('beforeunload',e=>{if(saving){e.preventDefault();e.returnValue=true;}});
+    try{
+      const saved=JSON.parse(localStorage.getItem(draftKey)||'null');
+      if(saved){
+        legacyChanges=false;
+        baseline=saved.baseline;
+        displayRows(saved.rows);
+        status('已恢复浏览器草稿，连接后将核对原文件');
+      }
+    }catch{status('草稿读取失败，请先导出核对');}
+    if(!window.showOpenFilePicker){
+      fileButton.hidden=true;status('仅保存浏览器草稿。请使用桌面版 Chrome 或 Edge 开启自动保存。');
+    }else try{
+      const request=indexedDB.open('offer-file-handles',1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('files');
+      request.onsuccess=()=>{
+        db=request.result;
+        const saved=db.transaction('files').objectStore('files').get(pathKey);
+        saved.onsuccess=async()=>{
+          if(!saved.result||handle||fileButton.disabled)return;
+          remembered=saved.result;status('请授权继续保存到 '+remembered.name);
+          if(await remembered.queryPermission({mode:'readwrite'})==='granted'&&remembered===saved.result&&!fileButton.disabled){
+            handle=remembered;flushFile();
+          }
+        };
+      };
+    }catch{status('请在本次打开后选择原文件');}
+
   </script>
 </body>
 </html>

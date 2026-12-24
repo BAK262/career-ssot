@@ -21,6 +21,8 @@ node tests/test_offer_board.js
 node tests/test_offer_app.js
 ```
 
+新建页面从模板组装，脚本会核对模板占位符与唯一的 `offer-data` 数据块。调研链接使用各记录的 `cells.researchPath.value`，填写相对 HTML 路径。
+
 首次示例仅用于测试。真实板用私有材料建立，保持 boardId 不变；冲突需先核实。目录含空格时将路径整体加引号。定制过的看板仅更新已有数据，保留其自有页面逻辑。
 
 ```bash
