@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.1 — 2026-12-24
+
+- Standardized offer research briefs with findings first, separate reporting lines and teammates, and attributable outcomes and feedback.
+
 ## 3.3.0 — 2026-12-24
 
 - Added role-specific public research at offer entry, kept separate from private conversations and offer terms.
