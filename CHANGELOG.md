@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.0 — 2026-12-24
+
+- Added a standalone research brief template matching the offer board, with active section navigation and responsive tables.
+
 ## 3.3.4 — 2026-12-24
 
 - Maintain each offer research brief directly in a single HTML file without a duplicate Markdown source.

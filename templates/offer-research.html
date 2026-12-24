@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{公司}}｜{{岗位}} · 公开调研</title>
+<style>
+/* Offer board palette */
+:root{--ink:#233b38;--muted:#596e68;--blue:#246e63;--line:#dce5e0;--bg:#f5f6f2;--soft:#eaf3ee}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{margin:0 auto;padding:0 32px 56px;max-width:1210px;background:var(--bg);color:var(--ink);font:16px/1.88 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--blue);text-decoration-color:#90b9ad;text-underline-offset:.23em;text-decoration-thickness:1px}
+a:hover{color:#104f43;text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;padding:24px 0 18px;margin-bottom:24px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}
+header a{font-weight:600;text-decoration:none}
+main{display:grid;grid-template-columns:244px minmax(0,1fr);gap:28px;align-items:start}
+nav{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;scrollbar-width:thin;font-size:14px;line-height:1.6}
+nav strong{display:block;padding:12px 12px 10px;color:var(--muted);font-size:13px;letter-spacing:.1em}
+nav a{display:block;text-wrap:balance;padding:9px 12px;margin:2px 0;text-decoration:none;color:#405b54;border-radius:7px}
+nav a:hover{background:#edf1eb}
+nav [aria-current]{background:#dfebe4;color:#18594e;font-weight:600}
+nav a:focus-visible{outline-offset:-2px}
+article{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(26px,3.4vw,46px);overflow-wrap:anywhere;min-width:0}
+h1,h2,h3,h4{font-weight:650;line-height:1.45;text-wrap:balance}
+h1{margin:0;font-size:clamp(26px,2.45vw,34px);letter-spacing:-.035em}
+h1 span{color:var(--blue)}
+h1+p,blockquote p{color:var(--muted);font-size:14px;line-height:1.7;margin:8px 0 0}
+h1+p+p{padding:16px 20px;background:var(--soft);border-radius:10px;color:#1d544d;font-size:17px;margin:24px 0 0;line-height:1.8}
+h2{font-size:24px;letter-spacing:-.02em;border-top:1px solid var(--line);padding-top:32px;margin:44px 0 18px}
+h2:first-of-type{border:0;margin:30px 0 6px;padding:0}
+h2 span{color:var(--blue)}
+h3{font-size:20px;margin:30px 0 12px;color:#1d544d}
+h2+h3{margin-top:16px}
+h4{font-size:17px;margin:22px 0 10px}
+p,ul,ol{margin:0 0 16px}
+blockquote{margin:0 0 15px}
+li{margin:8px 0}
+ul,ol{padding-left:1.45em}
+li::marker{color:var(--blue)}
+strong{font-weight:650}
+.scroll{margin:16px 0 24px;border-radius:12px;border:1px solid var(--line);overflow:hidden}
+table{width:100%;border-spacing:0;text-align:left;font-size:15px;line-height:1.75}
+th,td{padding:12px 16px;vertical-align:top}
+th{font-weight:600;color:var(--blue);background:#eaf0ea;font-size:14px}
+td{border-top:1px solid var(--line)}
+td:first-child{background:#fafbf8;color:#37584f;width:21%}
+td+td,th+th{border-left:1px solid #e8eee9}
+tr:hover td{background:#f5f9f6}
+.scroll:first-of-type td:first-child{color:#1d544d;width:10.5em}
+.numeric td:not(:first-child),.numeric th:not(:first-child){text-align:right}
+.numeric td:first-child{width:36%}
+@media(max-width:1000px){
+ body{padding:0 20px 26px;max-width:850px}
+ main{display:block}
+ header{margin:0;padding:16px 0}
+ html{scroll-padding-top:68px}
+ nav{top:0;display:flex;align-items:center;gap:4px;z-index:1;white-space:nowrap;background:var(--bg);padding:7px 0;scrollbar-width:none;overflow-x:auto}
+ nav strong{display:none}
+ nav a{padding:7px 10px;text-wrap:nowrap}
+}
+@media screen and (max-width:660px){
+ body{padding:0 10px 20px}
+ header{font-size:13px;padding:12px 6px}
+ article{padding:21px 16px;border-radius:12px}
+ h1{font-size:24px}h1 span{display:block;font-size:17px;margin-bottom:4px}
+ h1 i{display:none}
+ h1+p,blockquote p{font-size:13px}
+ .unit,.level{display:block}
+ .unit::first-letter{font-size:0}
+ .level{color:var(--blue);font-size:13px}
+ .scroll:first-of-type td:first-child{padding-inline:6px}
+ h1+p+p{font-size:16px;padding:12px 14px;margin-top:18px}
+ h2{font-size:21px;margin-top:32px;padding-top:24px}
+ h3{font-size:18px;margin-top:24px}
+ td,th{padding:9px 10px}
+ table{font-size:14px}
+ .scroll:first-of-type td:first-child{width:7.5em;font-size:13px}
+ .stack :is(table,tbody,tr,td){display:block;width:100%}
+ .stack thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .stack td{border:none;padding:8px 12px}
+ .stack td:first-child{font-weight:600;background:#eaf0ea}
+ .stack td+td::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:var(--blue)}
+ .stack tr+tr{border-top:1px solid var(--line)}
+ .numeric :is(td,th){padding:8px 6px;font-size:13px}
+}
+@media print{
+ body,article,main{display:block;background:white;padding:0;margin:0;border:none;max-width:none;font-size:11pt}
+ header,nav{display:none}
+ h2,h3,h4{break-after:avoid}
+ tr,blockquote{break-inside:avoid}
+ .scroll{overflow:visible}
+ table{font-size:10pt}
+}
+</style>
+</head>
+<body>
+<header><a href="../../01%20机会看板/Offer对比.html">← Offer 对比看板</a><span>公司与团队调研</span></header>
+<main>
+<nav aria-label="文档目录">
+  <strong>目录</strong>
+  <a href="#sec0">一、汇报关系与团队</a>
+  <a href="#sec1">二、{{业务主题}}</a>
+  <a href="#sec2">三、负责人履历与成果</a>
+  <a href="#sec3">四、团队协作、晋升与工时</a>
+  <a href="#sec4">五、公司经营与投融资</a>
+</nav>
+<article>
+<h1><span>{{公司}}</span><i style="font-style:normal;color:#9eb5ab">｜</i>{{岗位}}</h1>
+<p>截至 {{资料日期}}<span class="unit"> · {{金额口径}}</span></p>
+<p><strong>{{核心事实}}</strong> {{业务进展及披露范围}}</p>
+
+<h2 id="sec0"><span>一、</span>汇报关系与团队</h2>
+<blockquote><p>本表依据岗位档案整理。下文的业务数据与职业履历来自公开资料。</p></blockquote>
+<div class="scroll"><table>
+<thead><tr><th scope="col">关系</th><th scope="col">人员与职责</th></tr></thead>
+<tbody>
+<tr><td><strong><span class="level">+1 </span>直属主管</strong></td><td>{{直属主管与职责}}</td></tr>
+<tr><td><strong><span class="level">+2 </span>上一级主管</strong></td><td>{{上一级主管与职责}}</td></tr>
+<tr><td><strong>同团队同事</strong></td><td>{{同事与分工}}</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="sec1"><span>二、</span>{{业务主题}}</h2>
+<h3>{{产品或项目}}</h3>
+<p>{{实际进展与效果}} <a href="{{来源网址}}" target="_blank" rel="noopener noreferrer">{{来源名称}}</a></p>
+
+<h2 id="sec2"><span>三、</span>负责人履历与成果</h2>
+<h3>{{姓名与业务方向}}</h3>
+<div class="scroll stack"><table>
+<thead><tr><th scope="col">时间</th><th scope="col">职责</th><th scope="col">成果</th></tr></thead>
+<tbody>
+<tr><td data-label="时间">{{任职时间}}</td><td data-label="职责">{{产品与分工}}</td><td data-label="成果">{{个人贡献与团队成果}}</td></tr>
+</tbody>
+</table></div>
+<p>{{共事人员评价与适用范围}}</p>
+
+<h2 id="sec3"><span>四、</span>团队协作、晋升与工时</h2>
+<p>{{制度与团队实践}}</p>
+<p>{{员工自述与样本范围}}</p>
+
+<h2 id="sec4"><span>五、</span>公司经营与投融资</h2>
+<div class="scroll numeric"><table>
+<thead><tr><th scope="col">期间</th><th scope="col">{{指标及单位}}</th><th scope="col">同比</th></tr></thead>
+<tbody>
+<tr><td>{{期间}}</td><td>{{数值}}</td><td>{{同比变化}}</td></tr>
+</tbody>
+</table></div>
+<p>{{资金情况与统计范围}}</p>
+</article>
+</main>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('nav a')];
+  const sections = links.map(link => document.querySelector(link.hash));
+  const bar = document.querySelector('nav');
+  let active;
+  function update() {
+    const compact = matchMedia('(max-width:1000px)').matches;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    let index = 0;
+    sections.forEach((section, i) => {
+      if (atEnd || section.getBoundingClientRect().top <= (compact ? 90 : 60)) index = i;
+    });
+    const link = links[index];
+    if (active === link) return;
+    active?.removeAttribute('aria-current');
+    active = link;
+    link.setAttribute('aria-current','location');
+    if (compact) bar.scrollLeft = link.offsetLeft - 12;
+    else if (link.offsetTop < bar.scrollTop || link.offsetTop + link.offsetHeight > bar.scrollTop + bar.clientHeight)
+      bar.scrollTop = link.offsetTop - bar.clientHeight / 2;
+  }
+  addEventListener('scroll', update, {passive:true});
+  addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>
