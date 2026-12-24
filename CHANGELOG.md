@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.3 — 2026-12-24
+
+- Publish information-only HTML research briefs and link them by record ID in a dedicated comparison table row.
+
 ## 3.3.2 — 2026-12-24
 
 - Link each role's research brief from the offer board at offer entry or backfill and verify links after updates.

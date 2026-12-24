@@ -1,7 +1,7 @@
 ---
 name: career-ssot
 metadata:
-  version: "3.3.2"
+  version: "3.3.3"
   disable-model-invocation: "false"
 description: >-
   Maintain lifelong career evidence, explore jobs, internal moves and
