@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5.0 — 2026-12-24
+
+- Consolidated task routing and channel-specific application tracking. Aligned profile precedence, evidence updates, research briefs and offer comparisons with the current workflows.
+
 ## 3.4.2 — 2026-12-24
 
 - Review comparable fields on every offer addition or update, distinguishing pay assumptions, subsidies, signing status and actual dates.

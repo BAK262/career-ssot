@@ -14,8 +14,8 @@
 | --- | --- |
 | 经历档案 | `_内部/经历档案.json` 已有可用事实 |
 | 正式表 | `01 机会看板/可投岗位.html`（无则从 `templates/job-match-board.html` 复制） |
-| 硬过滤 | 读 `_内部/项目配置.json` → `job_match.hard_filters`；无则从经历档案地点/入职窗口推断，**先确认再搜** |
-| 投递进度 | `01 机会看板/投递进度.html`（无则从模板复制；见 [offer.md](offer.md)） |
+| 硬过滤 | 读 `_内部/项目配置.json` → `job_match.hard_filters`；缺失时先查本轮要求和有效画像，关键限制仍不明再询问 |
+| 投递进度 | 读取现有 `01 机会看板/投递进度.html`。缺少时按[进度流程](offer.md)在需要记录进度时创建。 |
 | 职业画像 | `_内部/职业画像.json`（无则先走 [candidate-profile.md](candidate-profile.md)） |
 
 **信息源（平等，无平台优先级）**
@@ -28,9 +28,9 @@
 
 - 第三方聚合/新闻「听说有岗」直接入库
 - 无 JD 详情链
-- 跳过实搜直接改 HTML
+- 未经核验把新岗位加入可投表
 - 把包装话术写回经历档案
-- 搜到即批量打招呼（须待投递确认后再走平台沟通）
+- 未经授权主动联系招聘方
 
 **去重**
 
@@ -39,24 +39,20 @@
 
 ---
 
-## 流水线
-
-```
-0 职业画像 → 1 脑暴 brief → 2 实搜并核对 JD → 3 审计入库 JOBS
-```
+## 检索与筛选
 
 ### 0 · 职业画像（扩岗前默认）
 
-走 [candidate-profile.md](candidate-profile.md)：读经历档案 + 投递进度 + 已投投递版 → 更新 `_内部/职业画像.json`。
+按[职业画像](candidate-profile.md)核对生效条件和最新材料。
 
-- 扩面/刷新岗位表前**默认执行**；若 `updated_at` 早于投递进度或档案 `meta.updated_at`，必须刷新
+- 画像缺失或投递、经历、偏好有更新时刷新，仍有效则复用
 - 用户明确说「画像不用更新」可跳过
 
-### 1 · 关键词脑暴（1 agent）
+### 1 · 确定检索词与企业
 
 读职业画像、经历档案和上述两张表，按本轮目标确定公司与关键词。
 
-- 先核对当前条件是否仍适用，长期偏好仅作软参考，已过期的入职窗口、校招身份及地域限制不继承。画像 `role_directions`、`keywords`（含 negative）、`job_preferences`、`audit_axes` **优先继承**到 brief
+- 按本轮要求优先选用仍有效的方向、关键词与筛选条件。过期的入职窗口、校招身份和地域限制不继承。
 - `ssot_summary` 可压缩自 `identity_one_liner` 与能力柱
 - **本轮默认**：`priority: 1` 填 **3–5 家**并只搜这些；2/3 作扩面候选，**用户说扩面再开**
 - 本步**不**编造具体在招岗位名
@@ -83,25 +79,9 @@
 }
 ```
 
-### 2 · 实搜（N agents，一企一 agent）
+### 2 · 逐企实搜
 
-每个 agent：按 brief 关键词检索 → 过硬过滤 → 打开 JD → 对照 `ssot_summary` 初匹配。
-
-**三条入口（无优先级；按可得性选用）**
-
-| 入口 | 做法 |
-| --- | --- |
-| 企业官网 / 校招 | `portal_url` 实搜 |
-| 第三方平台 | Boss / 猎聘 / 智联关键词或公司页；see Third-party website access below |
-| 用户直链 | 打开用户给的 Boss/猎聘/智联/邮件链 → 读 JD → 可选官源交叉核验 |
-
-**Third-party website access**
-
-Follow [Website access](../ROUTER.md#website-access). Prefer connected local Chrome for BOSS Zhipin, Liepin, and Zhilian searches, company pages, and JD detail links. Check login and full JD visibility first; if signed out, remind the user to log in in Chrome and wait before continuing that site's search or reading.
-
-Reuse retrieved details and process requests sequentially, including across company agents sharing the same platform session. Avoid parallel or repeated platform requests.
-
-If the user chooses a platform MCP/CLI fallback and `boss-agent` is configured, use `search` for scoped searches and `detail` for individual JDs. Verify its own login state separately; Chrome login does not establish MCP/CLI authentication. Stop on CAPTCHA, rate limiting, or risk-control warnings and follow the router's recovery rule.
+按本轮计划过硬过滤，打开官网、招聘平台或用户直链核对完整 JD，再对照个人证据初筛。遵循[网站访问规则](../ROUTER.md#website-access)，同平台串行，复用已有结果。仅在获准分工时按企业拆分。用户选择平台工具且已配置 `boss-agent` 时，可用 `search` 检索、`detail` 查看岗位，单独验证其登录状态。
 
 **官源交叉核验（可选，非入库门槛）**
 
@@ -138,27 +118,9 @@ If the user chooses a platform MCP/CLI fallback and `boss-agent` is configured, 
 - 只收录：页面真实存在、可开 JD、地点过硬过滤
 - 登录墙 / 0 命中 → `misses_or_notes`
 
-### 3 · 审计入库（1 agent）
+### 3 · 审核入库
 
-复核候选时读取经历档案、两张表和本轮检索结果，结合本会话用户已说清的求职标准。
-
-**目标函数（与步骤 2 不同）**
-
-- 步骤 2：方向/关键词能不能圆成故事
-- 步骤 3：**以真实履历与门槛，这份 JD 会不会让 TA 进面试？**
-- 叙事能讲 ≠ 过筛；标题关键词若正文招聘画像是另一条线，按正文裁
-
-**标准从哪来**
-
-- `_内部/职业画像.json`（强项、边界、want/avoid、audit_axes、已投行为）
-- 经历档案专业、届别、履历边界
-- `config.job_match` 与 brief 硬过滤
-- 用户本会话偏好与否决
-- 投递进度已投同类岗所暗示的标准（校准「什么叫对口」，已投 ≠ 自动再收）
-
-审计轴默认用画像 `audit_axes`（生理情感信号、人类认知评测、数据闭环 vs 训练 infra），**非**「PM vs 算法」二元。标准未说清且影响大面积取舍时：**先问一句再大批入库**。
-
-**怎么审**
+按 JD 正文核对硬门槛，以经历档案中的直接证据判断面试机会。依次核对用户本轮要求、有效画像中的 `audit_axes`、项目配置和历史投递。历史投递仅供参考。若关键筛选条件影响大批岗位且仍不明确，先澄清。
 
 - 按[岗位分析](../rules/role.md)轻量核对主责、门槛与招聘画像
 - 校招/实习/社招通道与履历是否说得通
@@ -193,35 +155,13 @@ If the user chooses a platform MCP/CLI fallback and `boss-agent` is configured, 
 - 标题含实习 / 了解 / 探索 / 科研·了解 → `archived`
 - 用户当轮明确「待投」→ `ready`；「同司名额已满」→ `backup`
 
-薪酬、官源、投递方式只写进 `why`，不单开表列。看板排序含：综合 / 优先 / **时间新→旧·旧→新** / 公司。
+薪酬、来源和通道在 `why` 中简述，链接按上述字段保留。看板排序含：综合 / 优先 / **时间新→旧·旧→新** / 公司。
 
 ---
 
-## 投递通道（与可投 / 进度联动）
+## 投递通道
 
-### 第三方平台（Boss / 猎聘 / 智联等）
-
-**第一步是平台沟通，不是发简历。**
-
-| 阶段 | 可投表 `category` | 动作 |
-| --- | --- | --- |
-| 扩岗入库 | `pending`（默认） | 写入 JD + `why`（含投递通道）；**不**自动打招呼 |
-| 平台交流 / 打招呼 | `pending` → `ready` | 用户确认「已打招呼」后改 `ready`；`why` 记沟通要点 |
-| 交流后不匹配 / 放弃 | → `archived` | `why` 记放弃原因 |
-| 待投递阶段 | `ready` | 可出投递版（[resume.md](resume.md) Mode · jd）；**定稿留可投表**，不入进度表 |
-| 交流后已发简历 | — | [offer.md](offer.md) 写入进度表（`已投递` / `简历已投递`），移出可投表 |
-
-平台注意：Boss 有日沟通上限；打招呼前可复用 [resume.md](resume.md) Mode · pitch 开场；控制频率，避免批量泛招呼触发风控。**打招呼 ≠ 已投递**，勿提前写入进度表。
-
-### 官网 / 邮件等直投通道
-
-| 阶段 | 动作 |
-| --- | --- |
-| 入库 | 默认 `pending`；用户明确待投 → `ready` |
-| 出投递版 | `ready` 下 fork；定稿可在进度表记 `待投递`（备注路径），或留可投表至实投前 |
-| 确认已投递 | 进度表 `已投递` 等，移出可投表 |
-
----
+第三方平台先沟通，未经授权不代发消息或简历。可按需准备[开场文案或投递版](resume.md)。交流后放弃的候选项改为 `archived` 并记录原因。打招呼、定稿、实际发送及官网或邮件直投，统一按[看板联动](offer.md#看板联动)处理。
 
 ## 看板与同步
 
@@ -237,22 +177,10 @@ If the user chooses a platform MCP/CLI fallback and `boss-agent` is configured, 
 
 1. 从 `JOBS` 删除 `deleted_ids` 全部 id（磁盘真相）
 2. 存活条目：`categories[id]` 与 HTML 种子默认不同则写回 `job.category`
-3. 保留页面结构；勿改用户未导出的 unrelated 条目
+3. 保留页面结构；保留无关条目
 4. 短报：删 N 条 · 改类 M 条 · 请刷新浏览器
 
 审计刷新 `JOBS` 时：合并已导出 `deleted_ids`，排除进度表已有岗；用户未同步则按 HTML 内 `category` 为准。
-
----
-
-## 与投递 / 简历
-
-| 产物 | 角色 |
-| --- | --- |
-| 可投岗位表 | 尚未进入进度的候选 |
-| 投递进度表 | 已生成投递版 / 已投 / 面试 → [offer.md](offer.md) |
-| 投递版简历 | 选定岗 → [resume.md](resume.md) Mode · jd；定稿时写入进度并移出可投 |
-
-联动靠 Agent 改磁盘上的两张表，不靠浏览器按钮。
 
 ---
 

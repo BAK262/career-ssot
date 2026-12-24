@@ -2,21 +2,9 @@
 
 > 轻量编辑 → [workflows/patch.md](patch.md)。
 
-## 步骤
+## 维护
 
-1. 读 `_内部/经历档案.json` + `constraints`
-2. 变更写入对应层
-3. 新缩写 → `term_registry` 草稿
-4. `meta.version` patch + `change_log`
-5. 可选：`validate_ssot.py`（有 structural 变更时 **建议必跑**）
-
-## 冲突裁决
-
-用户选择 → `constraints` + 更新权威字段 + 移除 `conflicts`  
-若工作区有主张账本，同步 `verification_status` / `risk_notes`（见 [claim-evidence-ledger.md](../references/claim-evidence-ledger.md)）
-
-## 输出
-
-自然语言短报 → 至多 1 澄清问题 → 完整 JSON
-
-**禁止**要求用户读 schema；**禁止**一次丢 >3 路径；**禁止**把岗位包装话术写入经历档案。
+1. 阅读现有经历档案、`constraints` 和[事实规则](../rules/core.md)。将新证据写入相应字段，新缩写先进入 `term_registry` 草稿。
+2. 有冲突时保留各方证据。用户裁决后更新权威字段与 `constraints`，从待解决清单移除已裁决项。已有[主张账本](../references/claim-evidence-ledger.md)同步确认状态与风险说明。
+3. 有内容变化时按[版本规则](../schema/ssot.md#版本)更新并运行 `python scripts/validate_ssot.py "_内部/经历档案.json"`。完整 JSON 留在工作区。
+4. 简报变化与校验结果。确需裁决时先问最关键的一项。

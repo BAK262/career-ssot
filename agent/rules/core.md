@@ -23,13 +23,7 @@
 
 多套并存时，`constraints` 规定对外用哪套（例：结题 N=159 vs 报告 N=191）。
 
-## maintain 输出
-
-1. 自然语言短报（改了哪些经历/项目）
-2. 至多 1 个澄清问题
-3. 完整 JSON + `change_log`
-
-轻量编辑见 [ROUTER.md](../ROUTER.md)。
+维护与校验见[经历维护](../workflows/maintain.md)，纯措辞修改见[局部编辑](../workflows/patch.md)。
 
 ## 禁止
 

@@ -14,7 +14,7 @@
 
 ## Mode B · walkthrough
 
-按层落盘；**≤3 问/轮**；进度话术见 [workflows/resume.md](resume.md#walkthrough-进度话术-init-时用)。
+按层记录，每轮最多 3 个问题。可参考[分轮示例](resume.md#walkthrough-进度话术init-时用)。
 
 层：person → engagements（含边界）→ outputs → metrics/constraints → terms（可选）
 

@@ -6,7 +6,7 @@ Keep evidence and reusable resumes across jobs. Record a transfer, a founding in
 [![GitHub Stars](https://img.shields.io/github/stars/BAK262/career-ssot?style=flat&logo=github&label=stars&color=181717)](https://github.com/BAK262/career-ssot/stargazers)
 [![中文](https://img.shields.io/badge/lang-中文-0078d4?style=flat)](README.md)
 
-Offer comparison includes a local editable board, source-backed shared dimensions, HR questions, quote versions, hypothetical scenarios, and mainland salary estimates. It distinguishes monthly cash, annual settlement, bonuses, and social/housing contributions. Export browser edits for AI-assisted file synchronization; personal offer data stays in your private workspace.
+At the offer or hiring-intent stage, the assistant prepares an HTML research brief for each role and links it from the editable comparison board. Updates align team, growth, pay, working conditions and signing terms across roles. Personal estimates stay separate from employer quotes. Export browser edits for merging into the private workspace.
 
 **Build resumes in Cursor, Claude Code, or Codex without starting from scratch every time.** Chat through education, internships, and projects; the assistant first saves everything in a **career archive** (stored in your folder—you don’t need to open those files). For each company you apply to, paste the **job posting** (the role description and requirements from the hiring page), pick highlights from your real experience, and get a **one-page** resume exported as **HTML · PDF · plain text you can paste into application forms**.
 
@@ -159,8 +159,8 @@ Write a per-role interview debrief (Q&A + live feedback only) and update the cro
 | Tailored HTML | Open in browser; one page, no typos; you can explain strong metrics |
 | Matching `.txt` | Paste into application forms |
 | Matching `.pdf` | Use as attachment (or HTML → Print → Save as PDF) |
-| Open-roles board | Official JD links; browser **Delete** hides a candidate (AI moves roles to tracker when a tailored resume is finalized / applied) |
-| Application tracker | Status matches evidence; no duplicate of open-roles rows; refresh/reopen after AI writes; 7-day dwell warn / reject-or-10-day archive; hover notes |
+| Open-roles board | Verify employer or third-party job links. Direct applications enter the tracker as pending when the résumé is final. Platform conversations stay here until the résumé is sent. |
+| Application tracker | Keep one record per role. Refresh after file updates. A reminder appears after 7 working days. Closed applications archive immediately, other non-offer stages after 10 working days. Offers stay active. |
 | Interview prep | Oral round on high-risk claims in this version |
 | Interview debrief / exposure ledger | Per-role debrief after real interviews; cross-role ledger with open gaps; tracker note links paths |
 
