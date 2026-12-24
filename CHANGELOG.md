@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.4 — 2026-12-24
+
+- Maintain each offer research brief directly in a single HTML file without a duplicate Markdown source.
+
 ## 3.3.3 — 2026-12-24
 
 - Publish information-only HTML research briefs and link them by record ID in a dedicated comparison table row.
