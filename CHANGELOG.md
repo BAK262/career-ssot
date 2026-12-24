@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.2 — 2026-12-24
+
+- Review comparable fields on every offer addition or update, distinguishing pay assumptions, subsidies, signing status and actual dates.
+
 ## 3.4.1 — 2026-12-24
 
 - Sync relevant findings across offer comparison fields whenever a research brief changes, keeping summaries concise and preserving personal terms.

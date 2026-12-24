@@ -1,7 +1,7 @@
 ---
 name: career-ssot
 metadata:
-  version: "3.4.1"
+  version: "3.4.2"
   disable-model-invocation: "false"
 description: >-
   Maintain lifelong career evidence, explore jobs, internal moves and
@@ -62,7 +62,7 @@ license: MIT
 | 搜可投岗位 / 刷新岗位表     | [agent/workflows/candidate-profile.md](agent/workflows/candidate-profile.md) + [agent/workflows/job-match.md](agent/workflows/job-match.md)（多渠道实搜；local Chrome first） |
 | 投递进度 / Offer         | [agent/workflows/offer.md](agent/workflows/offer.md)       |
 | 进入 Offer 阶段（含录用意向） / 新增或更新公开调研，同步链接及各维度信息到对比看板 | [agent/workflows/offer-comparison.md](agent/workflows/offer-comparison.md#公开信息调研) |
-| Offer 对比 / 谈薪 / 薪酬拆解 / 五险一金 | [agent/workflows/offer-comparison.md](agent/workflows/offer-comparison.md) |
+| 新增或更新 Offer / 横向对比 / 谈薪 / 薪酬拆解 / 五险一金 | [Offer 对比与更新](agent/workflows/offer-comparison.md#每次新增或更新的横向复核) |
 | Offer 阶段新增消息 / 文件 / 复盘 / 员工反馈 | [agent/workflows/offer-comparison.md](agent/workflows/offer-comparison.md)（主动提取并更新对比表） |
 | JD 拆解 / 单岗分析 | [agent/rules/role.md](agent/rules/role.md) |
 | 面试准备 / 预测 / 追问 / 复盘 / 暴露台账 | [agent/workflows/interview.md](agent/workflows/interview.md) |
